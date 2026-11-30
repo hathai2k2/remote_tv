@@ -1,0 +1,30 @@
+package com.study.zazatvremote.domain.model
+
+enum class TvKey(val labelVi: String) {
+    POWER("Nguồn"),
+    SOURCE("Nguồn vào"),
+    MUTE("Tắt tiếng"),
+    VOL_UP("Âm lượng +"),
+    VOL_DOWN("Âm lượng -"),
+    CH_UP("Kênh +"),
+    CH_DOWN("Kênh -"),
+    DPAD_UP("Lên"),
+    DPAD_DOWN("Xuống"),
+    DPAD_LEFT("Trái"),
+    DPAD_RIGHT("Phải"),
+    DPAD_CENTER("OK"),
+    BACK("Quay lại"),
+    HOME("Trang chủ"),
+    MENU("Menu"),
+    EXIT("Thoát"),
+    NUM_0("0"),
+    NUM_1("1"),
+    NUM_2("2"),
+    NUM_3("3"),
+    NUM_4("4"),
+    NUM_5("5"),
+    NUM_6("6"),
+    NUM_7("7"),
+    NUM_8("8"),
+    NUM_9("9")
+}
