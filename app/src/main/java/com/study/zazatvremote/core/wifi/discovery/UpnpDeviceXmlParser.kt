@@ -62,8 +62,9 @@ object UpnpDeviceXmlParser {
             .lowercase(Locale.US)
 
         val baseUri = runCatching { URI(baseLocationUrl) }.getOrNull()
+        val isRokuEcpTarget = stHeader?.contains("roku:ecp", ignoreCase = true) == true
         val detectedProtocol = when {
-            combinedMeta.contains("roku") || stHeader?.contains("roku:ecp", ignoreCase = true) == true ->
+            combinedMeta.contains("roku") || isRokuEcpTarget ->
                 WifiTvProtocol.ROKU_ECP
             combinedMeta.contains("webos") || combinedMeta.contains("lg electronics") || combinedMeta.contains("lge") ->
                 WifiTvProtocol.LG_WEBOS
@@ -75,7 +76,7 @@ object UpnpDeviceXmlParser {
         val port = when (detectedProtocol) {
             WifiTvProtocol.SAMSUNG_TIZEN -> 8002
             WifiTvProtocol.LG_WEBOS -> 3000
-            WifiTvProtocol.ROKU_ECP -> if ((baseUri?.port ?: -1) > 0) baseUri!!.port else 8060
+            WifiTvProtocol.ROKU_ECP -> if (isRokuEcpTarget && (baseUri?.port ?: -1) > 0) baseUri!!.port else 8060
             WifiTvProtocol.DLNA_UPNP -> if ((baseUri?.port ?: -1) > 0) baseUri!!.port else 80
         }
 
@@ -100,12 +101,17 @@ object UpnpDeviceXmlParser {
         if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
             return trimmed
         }
+        val safeRelative = if (trimmed.startsWith("//")) {
+            "/" + trimmed.trimStart('/')
+        } else {
+            trimmed
+        }
         val base = URI(baseLocationUrl.trim())
         val normalizedBase = if (base.path.isNullOrEmpty()) {
             URI(base.scheme, base.userInfo, base.host, base.port, "/", base.query, base.fragment)
         } else {
             base
         }
-        return normalizedBase.resolve(trimmed).toString()
+        return normalizedBase.resolve(safeRelative).toString()
     }
 }

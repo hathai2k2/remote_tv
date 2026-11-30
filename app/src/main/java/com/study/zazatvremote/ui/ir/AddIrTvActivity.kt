@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.study.zazatvremote.core.ir.IrHardwareTransmitter
-import com.study.zazatvremote.core.ir.IrTvTransport
 import com.study.zazatvremote.core.ir.database.IrBrandRepository
 import com.study.zazatvremote.core.ir.database.IrTvBrand
 import com.study.zazatvremote.core.ir.database.SmartMatchSession
@@ -21,6 +20,7 @@ import com.study.zazatvremote.domain.model.IrProtocolType
 import com.study.zazatvremote.domain.model.RemoteMode
 import com.study.zazatvremote.domain.model.SavedTvRemote
 import com.study.zazatvremote.domain.model.TvKey
+import com.study.zazatvremote.ui.common.DialogSubmissionPolicy
 import com.study.zazatvremote.ui.common.HapticHelper
 import com.study.zazatvremote.ui.common.TransportLogFormatter
 import com.study.zazatvremote.ui.remote.RemoteControlActivity
@@ -99,10 +99,7 @@ class AddIrTvActivity : AppCompatActivity() {
     private fun testCandidateKey(key: TvKey) {
         val session = currentSession ?: return
         HapticHelper.tick(this)
-        val tempRemote = session.buildSavedRemote("Test")
-        val transport = IrTvTransport(tempRemote, transmitter)
-        val spec = session.currentCandidate.keys[key] ?: return
-        val res = transport.transmitSpec(spec)
+        val res = session.transmitTestKey(key, transmitter)
         binding.tvIrTestLog.text = TransportLogFormatter.format(key, res)
     }
 
@@ -111,10 +108,17 @@ class AddIrTvActivity : AppCompatActivity() {
         dialogBinding.etProntoHexPower.setText(
             "0000 006D 0002 0000 0156 00AB 0016 0040"
         )
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Nhập mã Pronto Hex (Phím Nguồn)")
             .setView(dialogBinding.root)
-            .setNeutralButton("Phát thử") { _, _ ->
+            .setNeutralButton("Phát thử", null)
+            .setPositiveButton("Lưu Remote", null)
+            .setNegativeButton("Đóng", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                HapticHelper.tick(this)
                 val raw = dialogBinding.etProntoHexPower.text?.toString().orEmpty()
                 val decoded = ProntoHexDecoder.decode(raw)
                 val msg = decoded.fold(
@@ -122,13 +126,18 @@ class AddIrTvActivity : AppCompatActivity() {
                     onFailure = { "Lỗi Pronto Hex: ${it.message}" }
                 )
                 binding.tvIrTestLog.text = msg
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                if (DialogSubmissionPolicy.shouldDismissOnPreview()) {
+                    dialog.dismiss()
+                }
             }
-            .setPositiveButton("Lưu Remote") { _, _ ->
+
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val raw = dialogBinding.etProntoHexPower.text?.toString().orEmpty()
                 val decoded = ProntoHexDecoder.decode(raw)
-                if (decoded.isFailure) {
+                if (!DialogSubmissionPolicy.shouldDismissOnSave(decoded)) {
                     Toast.makeText(this, decoded.exceptionOrNull()?.message ?: "Mã lỗi", Toast.LENGTH_LONG).show()
-                    return@setPositiveButton
+                    return@setOnClickListener
                 }
                 val customName = dialogBinding.etProntoName.text?.toString()?.trim()
                     .orEmpty()
@@ -146,10 +155,11 @@ class AddIrTvActivity : AppCompatActivity() {
                     irKeys = baseKeys
                 )
                 savedRepo.save(saved)
+                dialog.dismiss()
                 startActivity(RemoteControlActivity.createIntent(this, saved.id))
                 finish()
             }
-            .setNegativeButton("Đóng", null)
-            .show()
+        }
+        dialog.show()
     }
 }

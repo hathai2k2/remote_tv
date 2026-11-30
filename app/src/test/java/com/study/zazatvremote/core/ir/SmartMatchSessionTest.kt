@@ -54,4 +54,25 @@ class SmartMatchSessionTest {
         assertEquals("Samsung", saved.brand)
         assertTrue(saved.irKeys.containsKey(TvKey.POWER))
     }
+
+    @Test
+    fun smartMatchSession_testCandidateKey_preservesRc5ToggleStateAcrossTaps() {
+        val philips = IrBrandRepository { loadAssetsJson() }
+            .getBrands()
+            .first { it.brandName.equals("Philips", ignoreCase = true) }
+        val session = SmartMatchSession(philips)
+        val capturedPatterns = mutableListOf<IntArray>()
+        val fakeTx = IrHardwareTransmitter(object : ConsumerIrGateway {
+            override val hasIrEmitter: Boolean = true
+            override fun getCarrierRanges(): List<IntRange> = listOf(30000..60000)
+            override fun transmit(carrierFrequency: Int, pattern: IntArray) {
+                capturedPatterns.add(pattern)
+            }
+        })
+
+        session.transmitTestKey(TvKey.POWER, fakeTx)
+        session.transmitTestKey(TvKey.POWER, fakeTx)
+        assertEquals(2, capturedPatterns.size)
+        assertFalse(capturedPatterns[0].contentEquals(capturedPatterns[1]))
+    }
 }

@@ -43,6 +43,31 @@ class SsdpAndUpnpParserTest {
         val xmlLeadingSlash = xmlNoLeadingSlash.replace("upnp/control/render", "/upnp/control/render")
         val details2 = UpnpDeviceXmlParser.parse(xmlLeadingSlash, "http://192.168.1.88:49152/sub/rootDesc.xml")
         assertEquals("http://192.168.1.88:49152/upnp/control/render", details2.renderingControlUrl)
+
+        val xmlDoubleSlash = xmlNoLeadingSlash.replace("upnp/control/render", "//upnp/control/render")
+        val detailsDouble = UpnpDeviceXmlParser.parse(xmlDoubleSlash, "http://192.168.1.88:49152/sub/rootDesc.xml")
+        assertEquals("http://192.168.1.88:49152/upnp/control/render", detailsDouble.renderingControlUrl)
+
+        val xmlFullUrl = xmlNoLeadingSlash.replace("upnp/control/render", "http://192.168.1.88:55000/ctl/render")
+        val detailsFull = UpnpDeviceXmlParser.parse(xmlFullUrl, "http://192.168.1.88:49152/sub/rootDesc.xml")
+        assertEquals("http://192.168.1.88:55000/ctl/render", detailsFull.renderingControlUrl)
+    }
+
+    @Test
+    fun rokuNonEcpPortUses8060AndNonTvUpnpRouterIsFilteredAndLanUrlChecked() {
+        val rokuDialXml = "<root><device><friendlyName>TCL Roku TV</friendlyName><manufacturer>Roku</manufacturer></device></root>"
+        val rokuDetails = UpnpDeviceXmlParser.parse(rokuDialXml, "http://192.168.1.52:7000/dial.xml")
+        assertEquals(WifiTvProtocol.ROKU_ECP, rokuDetails.detectedProtocol)
+        assertEquals(8060, rokuDetails.controlPort)
+
+        val routerXml = "<root><device><deviceType>urn:schemas-upnp-org:device:InternetGatewayDevice:1</deviceType><friendlyName>Home Router</friendlyName><manufacturer>TP-Link</manufacturer></device></root>"
+        val routerDetails = UpnpDeviceXmlParser.parse(routerXml, "http://192.168.1.1:1900/igd.xml")
+        org.junit.Assert.assertFalse(com.study.zazatvremote.core.wifi.discovery.SsdpDiscoveryScanner.isControllableTvCandidate(routerDetails))
+
+        org.junit.Assert.assertTrue(com.study.zazatvremote.core.wifi.discovery.SsdpDiscoveryScanner.isSafeLanHttpUrl("http://192.168.1.50:49152/desc.xml"))
+        org.junit.Assert.assertFalse(com.study.zazatvremote.core.wifi.discovery.SsdpDiscoveryScanner.isSafeLanHttpUrl("file:///etc/passwd"))
+        org.junit.Assert.assertFalse(com.study.zazatvremote.core.wifi.discovery.SsdpDiscoveryScanner.isSafeLanHttpUrl("http://127.0.0.1:8080/desc.xml"))
+        org.junit.Assert.assertFalse(com.study.zazatvremote.core.wifi.discovery.SsdpDiscoveryScanner.isSafeLanHttpUrl("http://8.8.8.8:80/desc.xml"))
     }
 
     @Test

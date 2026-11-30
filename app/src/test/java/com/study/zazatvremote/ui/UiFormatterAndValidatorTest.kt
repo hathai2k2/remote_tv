@@ -36,4 +36,11 @@ class UiFormatterAndValidatorTest {
         val pair = TransportLogFormatter.format(TvKey.VOL_UP, TransportResult.PairingRequired("Bấm Allow"))
         assertTrue(pair.contains("CẦN GHÉP ĐÔI"))
     }
+
+    @Test
+    fun dialogSubmissionPolicy_neverDismissesOnPreviewOrInvalidSave() {
+        assertFalse(com.study.zazatvremote.ui.common.DialogSubmissionPolicy.shouldDismissOnPreview())
+        assertFalse(com.study.zazatvremote.ui.common.DialogSubmissionPolicy.shouldDismissOnSave(Result.failure<Unit>(IllegalArgumentException("bad"))))
+        assertTrue(com.study.zazatvremote.ui.common.DialogSubmissionPolicy.shouldDismissOnSave(Result.success(Unit)))
+    }
 }

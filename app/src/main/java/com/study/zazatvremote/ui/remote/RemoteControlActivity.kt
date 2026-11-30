@@ -61,9 +61,11 @@ class RemoteControlActivity : AppCompatActivity() {
                 httpClient = NetworkHttpClient.shared,
                 onTokenUpdated = { newToken ->
                     repository.updateAuthToken(remote.id, newToken)
-                    runOnUiThread {
-                        binding.tvDiagnosticBar.text =
-                            "[ĐÃ LƯU TOKEN] Ghép đôi thành công, khóa xác thực đã được lưu cho các lần mở sau."
+                    if (newToken.isNotBlank()) {
+                        runOnUiThread {
+                            binding.tvDiagnosticBar.text =
+                                "[ĐÃ LƯU TOKEN] Ghép đôi thành công, khóa xác thực đã được lưu cho các lần mở sau."
+                        }
                     }
                 }
             )

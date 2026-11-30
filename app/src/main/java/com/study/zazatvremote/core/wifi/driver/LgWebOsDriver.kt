@@ -16,6 +16,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -118,7 +119,13 @@ class LgWebOsDriver(
                         "error" -> {
                             val errText = obj.get("error")?.asString ?: "TV LG từ chối yêu cầu"
                             if (!regDeferred.isCompleted) {
-                                regDeferred.complete(TransportResult.PairingRequired("LG webOS báo lỗi ghép đôi: $errText"))
+                                if (!clientKey.isNullOrBlank()) {
+                                    clientKey = null
+                                    onClientKeyReceived("")
+                                }
+                                regDeferred.complete(
+                                    TransportResult.PairingRequired("LG webOS yêu cầu ghép đôi lại ($errText)")
+                                )
                             }
                             pendingResponses.remove(id)?.complete(obj)
                         }
@@ -128,8 +135,17 @@ class LgWebOsDriver(
                     }
                 }
 
+                override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                    handleMainSocketDisconnect(webSocket, "TV LG đóng kết nối ($code)")
+                    runCatching { webSocket.close(code, reason) }
+                }
+
+                override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                    handleMainSocketDisconnect(webSocket, "TV LG đã ngắt kết nối ($code)")
+                }
+
                 override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                    registered = false
+                    handleMainSocketDisconnect(webSocket, t.message ?: t.javaClass.simpleName)
                     if (!regDeferred.isCompleted) {
                         regDeferred.complete(
                             TransportResult.NetworkError("Không kết nối được LG webOS ($host:$port): ${t.message ?: t.javaClass.simpleName}")
@@ -151,6 +167,21 @@ class LgWebOsDriver(
         return outcome
     }
 
+    private fun handleMainSocketDisconnect(ws: WebSocket, reason: String) {
+        if (mainSocket === ws || mainSocket == null) {
+            registered = false
+            mainSocket = null
+            val ptr = buttonSocket
+            buttonSocket = null
+            runCatching { ptr?.close(1000, "main_closed") }
+            val err = IOException(reason)
+            for ((k, def) in pendingResponses) {
+                pendingResponses.remove(k)
+                def.completeExceptionally(err)
+            }
+        }
+    }
+
     private suspend fun ensureButtonSocketLocked(): TransportResult? {
         if (buttonSocket != null) return null
         val ws = mainSocket ?: return TransportResult.NetworkError("Chưa mở kênh chính LG SSAP")
@@ -164,12 +195,22 @@ class LgWebOsDriver(
             addProperty("type", "request")
             addProperty("uri", "ssap://com.webos.service.networkinput/getPointerInputSocket")
         }
-        ws.send(req.toString())
+        if (!ws.send(req.toString())) {
+            pendingResponses.remove(reqId)
+            resetLocked()
+            return TransportResult.NetworkError("Kênh SSAP LG đã đóng, hãy nhấn lại phím để kết nối lại")
+        }
 
-        val resp = withTimeoutOrNull(4_000L) { deferred.await() }
+        val resp = runCatching { withTimeoutOrNull(4_000L) { deferred.await() } }.getOrNull()
         pendingResponses.remove(reqId)
-        val socketPath = resp?.getAsJsonObject("payload")?.get("socketPath")?.asString
-            ?: return TransportResult.NetworkError("TV LG không trả về đường dẫn PointerInputSocket")
+        if (resp == null) {
+            resetLocked()
+            return TransportResult.NetworkError("Không nhận được phản hồi PointerInputSocket từ TV LG")
+        }
+        val socketPath = resp.getAsJsonObject("payload")?.get("socketPath")?.asString
+        if (socketPath.isNullOrBlank()) {
+            return TransportResult.NetworkError("TV LG không trả về đường dẫn PointerInputSocket")
+        }
 
         val openSignal = CompletableDeferred<TransportResult?>()
         val ptrWs = client.newWebSocket(
@@ -177,6 +218,15 @@ class LgWebOsDriver(
             object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
                     openSignal.complete(null)
+                }
+
+                override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                    if (buttonSocket === webSocket) buttonSocket = null
+                    runCatching { webSocket.close(code, reason) }
+                }
+
+                override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                    if (buttonSocket === webSocket) buttonSocket = null
                 }
 
                 override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
@@ -187,14 +237,23 @@ class LgWebOsDriver(
                 }
             }
         )
-        buttonSocket = ptrWs
-        return withTimeoutOrNull(4_000L) { openSignal.await() }
-            ?: TransportResult.NetworkError("Quá thời gian mở PointerInputSocket tới TV LG")
+
+        val openOutcome = withTimeoutOrNull(4_000L) { openSignal.await() }
+        return if (openOutcome == null && openSignal.isCompleted) {
+            buttonSocket = ptrWs
+            null
+        } else {
+            runCatching { ptrWs.close(1000, "open_failed") }
+            openOutcome ?: TransportResult.NetworkError("Quá thời gian mở PointerInputSocket tới TV LG")
+        }
     }
 
     private fun resetLocked() {
         registered = false
-        pendingResponses.clear()
+        for ((k, def) in pendingResponses) {
+            pendingResponses.remove(k)
+            def.cancel()
+        }
         runCatching { buttonSocket?.close(1000, "close") }
         runCatching { mainSocket?.close(1000, "close") }
         buttonSocket = null

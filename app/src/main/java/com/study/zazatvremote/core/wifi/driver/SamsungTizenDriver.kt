@@ -26,7 +26,8 @@ class SamsungTizenDriver(
     private val port: Int = 8002,
     initialToken: String?,
     baseClient: OkHttpClient,
-    private val onTokenReceived: (String) -> Unit
+    private val onTokenReceived: (String) -> Unit,
+    private val forcePlainWs: Boolean = false
 ) : WifiTvDriver {
 
     private val client = LanTlsHelper.buildLanClient(baseClient, host)
@@ -64,7 +65,7 @@ class SamsungTizenDriver(
         resetSocketLocked()
 
         val handshake = CompletableDeferred<TransportResult?>()
-        val url = buildEndpointUrl(host, port, DEFAULT_APP_NAME, currentToken)
+        val url = buildEndpointUrl(host, port, DEFAULT_APP_NAME, currentToken, forcePlainWs)
         val req = Request.Builder().url(url).build()
 
         val ws = client.newWebSocket(req, object : WebSocketListener() {
@@ -82,9 +83,13 @@ class SamsungTizenDriver(
                     }
                     "ms.channel.unauthorized" -> {
                         isAuthorized = false
+                        if (!currentToken.isNullOrBlank()) {
+                            currentToken = null
+                            onTokenReceived("")
+                        }
                         handshake.complete(
                             TransportResult.PairingRequired(
-                                "TV Samsung từ chối kết nối. Hãy mở màn hình TV và chọn 'Allow / Cho phép' khi được hỏi."
+                                "TV Samsung từ chối khóa cũ hoặc chưa được cấp quyền. Hãy bấm lại phím và chọn 'Allow / Cho phép' trên màn hình TV."
                             )
                         )
                     }
@@ -107,6 +112,12 @@ class SamsungTizenDriver(
                         TransportResult.NetworkError("Lỗi kết nối Samsung ($host:$port): ${t.message ?: t.javaClass.simpleName}")
                     )
                 }
+            }
+
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                isAuthorized = false
+                if (activeSocket === webSocket) activeSocket = null
+                runCatching { webSocket.close(code, reason) }
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
@@ -143,8 +154,14 @@ class SamsungTizenDriver(
         private const val DEFAULT_APP_NAME = "ZazaTvRemote Study"
         private const val PAIRING_TIMEOUT_MS = 12_000L
 
-        fun buildEndpointUrl(host: String, port: Int, appName: String, token: String?): String {
-            val scheme = if (port == 8001) "ws" else "wss"
+        fun buildEndpointUrl(
+            host: String,
+            port: Int,
+            appName: String,
+            token: String?,
+            forcePlainWs: Boolean = false
+        ): String {
+            val scheme = if (forcePlainWs || port == 8001) "ws" else "wss"
             val encodedName = appName.encodeUtf8().base64()
             val base = "$scheme://$host:$port/api/v2/channels/samsung.remote.control?name=$encodedName"
             return if (!token.isNullOrBlank()) "$base&token=${token.trim()}" else base

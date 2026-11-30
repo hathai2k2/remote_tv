@@ -48,7 +48,8 @@ class DlnaUpnpDriver(
     }
 
     private suspend fun toggleMute(): TransportResult = withContext(Dispatchers.IO) {
-        val targetMute = !lastMuteState
+        val currentMute = queryCurrentMute() ?: lastMuteState
+        val targetMute = !currentMute
         val ok = postSoapAction("SetMute", buildSetMuteSoap(targetMute))
         if (ok.isSuccess) {
             lastMuteState = targetMute
@@ -61,6 +62,11 @@ class DlnaUpnpDriver(
     private fun queryCurrentVolume(): Int? {
         val respXml = postSoapAction("GetVolume", buildGetVolumeSoap()).getOrNull() ?: return null
         return parseCurrentVolume(respXml)
+    }
+
+    private fun queryCurrentMute(): Boolean? {
+        val respXml = postSoapAction("GetMute", buildGetMuteSoap()).getOrNull() ?: return null
+        return parseCurrentMute(respXml)
     }
 
     private fun postSoapAction(action: String, soapXml: String): Result<String> = runCatching {
@@ -84,6 +90,7 @@ class DlnaUpnpDriver(
         private const val SERVICE_TYPE = "urn:schemas-upnp-org:service:RenderingControl:1"
         private val XML_MEDIA_TYPE = "text/xml; charset=\"utf-8\"".toMediaType()
         private val CURRENT_VOL_REGEX = Regex("<CurrentVolume>\\s*(\\d+)\\s*</CurrentVolume>", RegexOption.IGNORE_CASE)
+        private val CURRENT_MUTE_REGEX = Regex("<CurrentMute>\\s*([^<\\s]+)\\s*</CurrentMute>", RegexOption.IGNORE_CASE)
 
         fun buildGetVolumeSoap(): String =
             """<?xml version="1.0" encoding="utf-8"?>""" +
@@ -97,6 +104,12 @@ class DlnaUpnpDriver(
                 """<s:Body><u:SetVolume xmlns:u="$SERVICE_TYPE"><InstanceID>0</InstanceID><Channel>Master</Channel><DesiredVolume>${desiredVolume.coerceIn(0, 100)}</DesiredVolume></u:SetVolume></s:Body>""" +
                 """</s:Envelope>"""
 
+        fun buildGetMuteSoap(): String =
+            """<?xml version="1.0" encoding="utf-8"?>""" +
+                """<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">""" +
+                """<s:Body><u:GetMute xmlns:u="$SERVICE_TYPE"><InstanceID>0</InstanceID><Channel>Master</Channel></u:GetMute></s:Body>""" +
+                """</s:Envelope>"""
+
         fun buildSetMuteSoap(mute: Boolean): String =
             """<?xml version="1.0" encoding="utf-8"?>""" +
                 """<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">""" +
@@ -105,5 +118,14 @@ class DlnaUpnpDriver(
 
         fun parseCurrentVolume(xml: String): Int? =
             CURRENT_VOL_REGEX.find(xml)?.groupValues?.getOrNull(1)?.toIntOrNull()
+
+        fun parseCurrentMute(xml: String): Boolean? {
+            val raw = CURRENT_MUTE_REGEX.find(xml)?.groupValues?.getOrNull(1)?.lowercase() ?: return null
+            return when (raw) {
+                "1", "true", "yes" -> true
+                "0", "false", "no" -> false
+                else -> null
+            }
+        }
     }
 }

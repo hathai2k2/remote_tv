@@ -26,4 +26,15 @@ class ProntoHexDecoderTest {
         assertTrue(ProntoHexDecoder.decode("0000 006D 0002 0000 0010 0020").isFailure)
         assertTrue(ProntoHexDecoder.decode("   ").isFailure)
     }
+
+    @Test
+    fun prontoHexDecoder_rejectsSignedAndWideHexWords() {
+        val signed = ProntoHexDecoder.decode("0000 006D 0002 -0001 0010 0020")
+        assertTrue(signed.isFailure)
+        assertTrue(signed.exceptionOrNull() is IllegalArgumentException)
+
+        val wide = ProntoHexDecoder.decode("0000 006D 0001 0000 10000 0020")
+        assertTrue(wide.isFailure)
+        assertTrue(wide.exceptionOrNull() is IllegalArgumentException)
+    }
 }

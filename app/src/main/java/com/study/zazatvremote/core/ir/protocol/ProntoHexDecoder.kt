@@ -16,22 +16,18 @@ object ProntoHexDecoder {
         if (tokens.size < 6) {
             throw IllegalArgumentException("Chuỗi Pronto Hex quá ngắn (cần tối thiểu 6 word 16-bit)")
         }
-        val formatCode = tokens[0].toIntOrNull(16)
-            ?: throw IllegalArgumentException("Mã định dạng Pronto không hợp lệ: ${tokens[0]}")
+        val formatCode = parseWord16(tokens[0], "Mã định dạng Pronto")
         if (formatCode != 0x0000) {
             throw IllegalArgumentException("Chỉ hỗ trợ Pronto Hex dạng Raw Modulated (0000), nhận được: ${tokens[0]}")
         }
 
-        val freqCode = tokens[1].toIntOrNull(16)
-            ?: throw IllegalArgumentException("Mã tần số Pronto không hợp lệ: ${tokens[1]}")
+        val freqCode = parseWord16(tokens[1], "Mã tần số Pronto")
         if (freqCode <= 0) {
             throw IllegalArgumentException("Mã tần số Pronto phải > 0")
         }
 
-        val seq1Pairs = tokens[2].toIntOrNull(16)
-            ?: throw IllegalArgumentException("Độ dài chuỗi xung 1 không hợp lệ")
-        val seq2Pairs = tokens[3].toIntOrNull(16)
-            ?: throw IllegalArgumentException("Độ dài chuỗi xung 2 không hợp lệ")
+        val seq1Pairs = parseWord16(tokens[2], "Độ dài chuỗi xung 1")
+        val seq2Pairs = parseWord16(tokens[3], "Độ dài chuỗi xung 2")
 
         val totalPairs = seq1Pairs + seq2Pairs
         if (totalPairs <= 0) {
@@ -50,8 +46,7 @@ object ProntoHexDecoder {
         val microsPerCycle = 1_000_000.0 / carrierHz.toDouble()
         val pulses = IntArray(totalPairs * 2)
         for (i in 0 until totalPairs * 2) {
-            val cycles = tokens[4 + i].toIntOrNull(16)
-                ?: throw IllegalArgumentException("Giá trị xung hex không hợp lệ: ${tokens[4 + i]}")
+            val cycles = parseWord16(tokens[4 + i], "Giá trị xung hex")
             if (cycles <= 0) {
                 throw IllegalArgumentException("Độ rộng xung phải > 0 chu kỳ")
             }
@@ -63,5 +58,12 @@ object ProntoHexDecoder {
             patternMicros = pulses,
             summary = "IR ProntoHex ${carrierHz}Hz [${pulses.size} xung]"
         )
+    }
+
+    private fun parseWord16(token: String, fieldLabel: String): Int {
+        if (token.length !in 1..4 || !token.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }) {
+            throw IllegalArgumentException("$fieldLabel phải là số hex 16-bit không dấu (0000..FFFF): '$token'")
+        }
+        return token.toInt(16)
     }
 }

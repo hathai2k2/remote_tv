@@ -13,6 +13,7 @@ import com.study.zazatvremote.data.repository.SavedRemoteRepository
 import com.study.zazatvremote.databinding.ActivityAddWifiTvBinding
 import com.study.zazatvremote.databinding.DialogManualWifiBinding
 import com.study.zazatvremote.domain.model.WifiTvProtocol
+import com.study.zazatvremote.ui.common.DialogSubmissionPolicy
 import com.study.zazatvremote.ui.common.ManualWifiInputValidator
 import com.study.zazatvremote.ui.common.NetworkHttpClient
 import com.study.zazatvremote.ui.remote.RemoteControlActivity
@@ -99,10 +100,15 @@ class AddWifiTvActivity : AppCompatActivity() {
             protocols.map { "${it.displayName} (mặc định :${it.defaultPort})" }
         )
 
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Thêm Smart TV Wi-Fi thủ công")
             .setView(dialogBinding.root)
-            .setPositiveButton("Lưu & Mở") { _, _ ->
+            .setPositiveButton("Lưu & Mở", null)
+            .setNegativeButton("Hủy", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val proto = protocols[dialogBinding.spinnerManualProtocol.selectedItemPosition]
                 val validated = ManualWifiInputValidator.validate(
                     name = dialogBinding.etManualName.text?.toString().orEmpty(),
@@ -110,19 +116,22 @@ class AddWifiTvActivity : AppCompatActivity() {
                     portText = dialogBinding.etManualPort.text?.toString().orEmpty(),
                     protocol = proto
                 )
-                validated.fold(
-                    onSuccess = { saved ->
-                        repository.save(saved)
-                        startActivity(RemoteControlActivity.createIntent(this, saved.id))
-                        finish()
-                    },
-                    onFailure = { err ->
-                        Toast.makeText(this, err.message ?: "Thông tin không hợp lệ", Toast.LENGTH_LONG).show()
-                    }
-                )
+                if (!DialogSubmissionPolicy.shouldDismissOnSave(validated)) {
+                    Toast.makeText(
+                        this,
+                        validated.exceptionOrNull()?.message ?: "Thông tin không hợp lệ",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@setOnClickListener
+                }
+                val saved = validated.getOrThrow()
+                repository.save(saved)
+                dialog.dismiss()
+                startActivity(RemoteControlActivity.createIntent(this, saved.id))
+                finish()
             }
-            .setNegativeButton("Hủy", null)
-            .show()
+        }
+        dialog.show()
     }
 
     override fun onDestroy() {
