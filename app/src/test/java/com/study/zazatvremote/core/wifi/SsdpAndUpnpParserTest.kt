@@ -1,0 +1,80 @@
+package com.study.zazatvremote.core.wifi
+
+import com.study.zazatvremote.core.wifi.discovery.SsdpResponseParser
+import com.study.zazatvremote.core.wifi.discovery.UpnpDeviceXmlParser
+import com.study.zazatvremote.domain.model.WifiTvProtocol
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class SsdpAndUpnpParserTest {
+
+    @Test
+    fun ssdpAndUpnpParser_resolvesCaseInsensitiveHeadersAndRelativeControlUrl() {
+        val packet = "HTTP/1.1 200 OK\r\n" +
+            "location: http://192.168.1.88:49152/sub/rootDesc.xml\r\n" +
+            "usn: uuid:tv-1::upnp:rootdevice\r\n" +
+            "st: upnp:rootdevice\r\n" +
+            "server: Linux UPnP/1.0\r\n\r\n"
+        val headers = SsdpResponseParser.parse(packet, "192.168.1.88")
+        assertNotNull(headers)
+        assertEquals("http://192.168.1.88:49152/sub/rootDesc.xml", headers?.location)
+
+        val xmlNoLeadingSlash = """
+            <root xmlns="urn:schemas-upnp-org:device-1-0">
+              <device>
+                <friendlyName>Sony Bravia</friendlyName>
+                <manufacturer>Sony Corporation</manufacturer>
+                <modelName>KD-55X80K</modelName>
+                <serviceList>
+                  <service>
+                    <serviceType>urn:schemas-upnp-org:service:RenderingControl:1</serviceType>
+                    <controlURL>upnp/control/render</controlURL>
+                  </service>
+                </serviceList>
+              </device>
+            </root>
+        """.trimIndent()
+        val details = UpnpDeviceXmlParser.parse(xmlNoLeadingSlash, "http://192.168.1.88:49152/rootDesc.xml")
+        assertEquals("http://192.168.1.88:49152/upnp/control/render", details.renderingControlUrl)
+        assertEquals(WifiTvProtocol.DLNA_UPNP, details.detectedProtocol)
+
+        val xmlLeadingSlash = xmlNoLeadingSlash.replace("upnp/control/render", "/upnp/control/render")
+        val details2 = UpnpDeviceXmlParser.parse(xmlLeadingSlash, "http://192.168.1.88:49152/sub/rootDesc.xml")
+        assertEquals("http://192.168.1.88:49152/upnp/control/render", details2.renderingControlUrl)
+    }
+
+    @Test
+    fun upnpDeviceXmlParser_detectsSamsungLgAndRokuProtocols() {
+        val samsungXml = "<root><device><friendlyName>[TV] Samsung 7 Series</friendlyName><manufacturer>Samsung Electronics</manufacturer></device></root>"
+        assertEquals(
+            WifiTvProtocol.SAMSUNG_TIZEN,
+            UpnpDeviceXmlParser.parse(samsungXml, "http://192.168.1.50:7678/nservice/").detectedProtocol
+        )
+
+        val lgXml = "<root><device><friendlyName>LG webOS TV OLED55C3</friendlyName><manufacturer>LG Electronics</manufacturer></device></root>"
+        assertEquals(
+            WifiTvProtocol.LG_WEBOS,
+            UpnpDeviceXmlParser.parse(lgXml, "http://192.168.1.51:1560/desc.xml").detectedProtocol
+        )
+
+        val rokuXml = "<root><device><friendlyName>TCL Roku TV</friendlyName><manufacturer>Roku</manufacturer></device></root>"
+        assertEquals(
+            WifiTvProtocol.ROKU_ECP,
+            UpnpDeviceXmlParser.parse(rokuXml, "http://192.168.1.52:8060/").detectedProtocol
+        )
+    }
+
+    @Test
+    fun upnpDeviceXmlParser_rejectsDoctypeXxePayloadSafely() {
+        val xxeXml = """
+            <?xml version="1.0"?>
+            <!DOCTYPE lolz [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
+            <root><device><friendlyName>&xxe;</friendlyName></device></root>
+        """.trimIndent()
+        assertThrows(Exception::class.java) {
+            UpnpDeviceXmlParser.parse(xxeXml, "http://192.168.1.99:8080/desc.xml")
+        }
+    }
+}
