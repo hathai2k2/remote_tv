@@ -1,0 +1,3322 @@
+[
+  {
+    "brandId": "samsung",
+    "brandName": "Samsung",
+    "codeSets": [
+      {
+        "codeSetId": "sam_1",
+        "label": "Samsung TV Chuẩn (0x07)",
+        "protocol": "SAMSUNG32",
+        "keys": {
+          "POWER": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 2,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 1,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 15,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 7,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 11,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 18,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 16,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 96,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 97,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 101,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 98,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 104,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 88,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 121,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 26,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 45,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 17,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 4,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 5,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 6,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 8,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 9,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 10,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 12,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 13,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 14,
+            "bitCount": 32
+          }
+        }
+      },
+      {
+        "codeSetId": "sam_2",
+        "label": "Samsung Smart/QLED (Discrete)",
+        "protocol": "SAMSUNG32",
+        "keys": {
+          "POWER": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 153,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 1,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 15,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 7,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 11,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 18,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 16,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 96,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 97,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 101,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 98,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 104,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 88,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 155,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 26,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 45,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 17,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 4,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 5,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 6,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 8,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 9,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 10,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 12,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 13,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "SAMSUNG32",
+            "address": 7,
+            "command": 14,
+            "bitCount": 32
+          }
+        }
+      }
+    ]
+  },
+  {
+    "brandId": "lg",
+    "brandName": "LG",
+    "codeSets": [
+      {
+        "codeSetId": "lg_1",
+        "label": "LG WebOS / LED Chuẩn (NEC 0x04)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 8,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 11,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 9,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 2,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 3,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 0,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 1,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 65,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 7,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 6,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 68,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 40,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 124,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 67,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 91,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 16,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 17,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 18,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 19,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 20,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 21,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 22,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 23,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 24,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 25,
+            "bitCount": 32
+          }
+        }
+      },
+      {
+        "codeSetId": "lg_2",
+        "label": "LG Plasma / LCD Đời trước (0x20)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 18,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 15,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 16,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 26,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 30,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 27,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 31,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 25,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 29,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 66,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 33,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 23,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 71,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 84,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 72,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 0,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 1,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 2,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 3,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 4,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 5,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 6,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 7,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 8,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 9,
+            "bitCount": 32
+          }
+        }
+      }
+    ]
+  },
+  {
+    "brandId": "sony",
+    "brandName": "Sony",
+    "codeSets": [
+      {
+        "codeSetId": "sony_12",
+        "label": "Sony Bravia SIRC 12-bit",
+        "protocol": "SONY_SIRC",
+        "keys": {
+          "POWER": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 21,
+            "bitCount": 12
+          },
+          "SOURCE": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 37,
+            "bitCount": 12
+          },
+          "MUTE": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 20,
+            "bitCount": 12
+          },
+          "VOL_UP": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 18,
+            "bitCount": 12
+          },
+          "VOL_DOWN": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 19,
+            "bitCount": 12
+          },
+          "CH_UP": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 16,
+            "bitCount": 12
+          },
+          "CH_DOWN": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 17,
+            "bitCount": 12
+          },
+          "DPAD_UP": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 116,
+            "bitCount": 12
+          },
+          "DPAD_DOWN": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 117,
+            "bitCount": 12
+          },
+          "DPAD_LEFT": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 52,
+            "bitCount": 12
+          },
+          "DPAD_RIGHT": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 51,
+            "bitCount": 12
+          },
+          "DPAD_CENTER": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 101,
+            "bitCount": 12
+          },
+          "BACK": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 35,
+            "bitCount": 12
+          },
+          "HOME": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 96,
+            "bitCount": 12
+          },
+          "MENU": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 112,
+            "bitCount": 12
+          },
+          "EXIT": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 99,
+            "bitCount": 12
+          },
+          "NUM_0": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 9,
+            "bitCount": 12
+          },
+          "NUM_1": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 0,
+            "bitCount": 12
+          },
+          "NUM_2": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 1,
+            "bitCount": 12
+          },
+          "NUM_3": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 2,
+            "bitCount": 12
+          },
+          "NUM_4": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 3,
+            "bitCount": 12
+          },
+          "NUM_5": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 4,
+            "bitCount": 12
+          },
+          "NUM_6": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 5,
+            "bitCount": 12
+          },
+          "NUM_7": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 6,
+            "bitCount": 12
+          },
+          "NUM_8": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 7,
+            "bitCount": 12
+          },
+          "NUM_9": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 8,
+            "bitCount": 12
+          }
+        }
+      },
+      {
+        "codeSetId": "sony_15",
+        "label": "Sony Bravia SIRC 15-bit",
+        "protocol": "SONY_SIRC",
+        "keys": {
+          "POWER": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 21,
+            "bitCount": 15
+          },
+          "SOURCE": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 37,
+            "bitCount": 15
+          },
+          "MUTE": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 20,
+            "bitCount": 15
+          },
+          "VOL_UP": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 18,
+            "bitCount": 15
+          },
+          "VOL_DOWN": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 19,
+            "bitCount": 15
+          },
+          "CH_UP": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 16,
+            "bitCount": 15
+          },
+          "CH_DOWN": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 17,
+            "bitCount": 15
+          },
+          "DPAD_UP": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 116,
+            "bitCount": 15
+          },
+          "DPAD_DOWN": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 117,
+            "bitCount": 15
+          },
+          "DPAD_LEFT": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 52,
+            "bitCount": 15
+          },
+          "DPAD_RIGHT": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 51,
+            "bitCount": 15
+          },
+          "DPAD_CENTER": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 101,
+            "bitCount": 15
+          },
+          "BACK": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 35,
+            "bitCount": 15
+          },
+          "HOME": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 96,
+            "bitCount": 15
+          },
+          "MENU": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 112,
+            "bitCount": 15
+          },
+          "EXIT": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 99,
+            "bitCount": 15
+          },
+          "NUM_0": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 9,
+            "bitCount": 15
+          },
+          "NUM_1": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 0,
+            "bitCount": 15
+          },
+          "NUM_2": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 1,
+            "bitCount": 15
+          },
+          "NUM_3": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 2,
+            "bitCount": 15
+          },
+          "NUM_4": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 3,
+            "bitCount": 15
+          },
+          "NUM_5": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 4,
+            "bitCount": 15
+          },
+          "NUM_6": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 5,
+            "bitCount": 15
+          },
+          "NUM_7": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 6,
+            "bitCount": 15
+          },
+          "NUM_8": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 7,
+            "bitCount": 15
+          },
+          "NUM_9": {
+            "protocol": "SONY_SIRC",
+            "address": 1,
+            "command": 8,
+            "bitCount": 15
+          }
+        }
+      }
+    ]
+  },
+  {
+    "brandId": "tcl",
+    "brandName": "TCL",
+    "codeSets": [
+      {
+        "codeSetId": "tcl_1",
+        "label": "TCL Android/Google TV (NEC 0x40)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 18,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 15,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 16,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 26,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 30,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 27,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 31,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 25,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 29,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 66,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 33,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 23,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 71,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 84,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 72,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 0,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 1,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 2,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 3,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 4,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 5,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 6,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 7,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 8,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 9,
+            "bitCount": 32
+          }
+        }
+      },
+      {
+        "codeSetId": "tcl_2",
+        "label": "TCL Roku/LED TV (NEC 0x04)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 8,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 11,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 9,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 2,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 3,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 0,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 1,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 65,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 7,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 6,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 68,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 40,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 124,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 67,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 91,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 16,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 17,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 18,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 19,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 20,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 21,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 22,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 23,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 24,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 25,
+            "bitCount": 32
+          }
+        }
+      }
+    ]
+  },
+  {
+    "brandId": "xiaomi",
+    "brandName": "Xiaomi",
+    "codeSets": [
+      {
+        "codeSetId": "mi_1",
+        "label": "Xiaomi Mi TV IR (NEC 0x20)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 8,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 11,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 9,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 2,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 3,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 0,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 1,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 65,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 7,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 6,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 68,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 40,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 124,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 67,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 91,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 16,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 17,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 18,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 19,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 20,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 21,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 22,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 23,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 24,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 32,
+            "command": 25,
+            "bitCount": 32
+          }
+        }
+      },
+      {
+        "codeSetId": "mi_2",
+        "label": "Redmi / Mi Box IR (NEC 0x80)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 18,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 15,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 16,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 26,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 30,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 27,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 31,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 25,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 29,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 66,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 33,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 23,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 71,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 84,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 72,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 0,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 1,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 2,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 3,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 4,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 5,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 6,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 7,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 8,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 128,
+            "command": 9,
+            "bitCount": 32
+          }
+        }
+      }
+    ]
+  },
+  {
+    "brandId": "philips",
+    "brandName": "Philips",
+    "codeSets": [
+      {
+        "codeSetId": "phi_rc5",
+        "label": "Philips TV Chuẩn (RC5 addr 0)",
+        "protocol": "RC5",
+        "keys": {
+          "POWER": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 12,
+            "bitCount": 14
+          },
+          "SOURCE": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 56,
+            "bitCount": 14
+          },
+          "MUTE": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 13,
+            "bitCount": 14
+          },
+          "VOL_UP": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 16,
+            "bitCount": 14
+          },
+          "VOL_DOWN": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 17,
+            "bitCount": 14
+          },
+          "CH_UP": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 32,
+            "bitCount": 14
+          },
+          "CH_DOWN": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 33,
+            "bitCount": 14
+          },
+          "DPAD_UP": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 80,
+            "bitCount": 14
+          },
+          "DPAD_DOWN": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 81,
+            "bitCount": 14
+          },
+          "DPAD_LEFT": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 85,
+            "bitCount": 14
+          },
+          "DPAD_RIGHT": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 86,
+            "bitCount": 14
+          },
+          "DPAD_CENTER": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 87,
+            "bitCount": 14
+          },
+          "BACK": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 10,
+            "bitCount": 14
+          },
+          "HOME": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 84,
+            "bitCount": 14
+          },
+          "MENU": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 82,
+            "bitCount": 14
+          },
+          "EXIT": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 83,
+            "bitCount": 14
+          },
+          "NUM_0": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 0,
+            "bitCount": 14
+          },
+          "NUM_1": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 1,
+            "bitCount": 14
+          },
+          "NUM_2": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 2,
+            "bitCount": 14
+          },
+          "NUM_3": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 3,
+            "bitCount": 14
+          },
+          "NUM_4": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 4,
+            "bitCount": 14
+          },
+          "NUM_5": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 5,
+            "bitCount": 14
+          },
+          "NUM_6": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 6,
+            "bitCount": 14
+          },
+          "NUM_7": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 7,
+            "bitCount": 14
+          },
+          "NUM_8": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 8,
+            "bitCount": 14
+          },
+          "NUM_9": {
+            "protocol": "RC5",
+            "address": 0,
+            "command": 9,
+            "bitCount": 14
+          }
+        }
+      },
+      {
+        "codeSetId": "phi_rc5_3",
+        "label": "Philips Smart TV (RC5 addr 3)",
+        "protocol": "RC5",
+        "keys": {
+          "POWER": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 12,
+            "bitCount": 14
+          },
+          "SOURCE": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 56,
+            "bitCount": 14
+          },
+          "MUTE": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 13,
+            "bitCount": 14
+          },
+          "VOL_UP": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 16,
+            "bitCount": 14
+          },
+          "VOL_DOWN": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 17,
+            "bitCount": 14
+          },
+          "CH_UP": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 32,
+            "bitCount": 14
+          },
+          "CH_DOWN": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 33,
+            "bitCount": 14
+          },
+          "DPAD_UP": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 80,
+            "bitCount": 14
+          },
+          "DPAD_DOWN": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 81,
+            "bitCount": 14
+          },
+          "DPAD_LEFT": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 85,
+            "bitCount": 14
+          },
+          "DPAD_RIGHT": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 86,
+            "bitCount": 14
+          },
+          "DPAD_CENTER": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 87,
+            "bitCount": 14
+          },
+          "BACK": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 10,
+            "bitCount": 14
+          },
+          "HOME": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 84,
+            "bitCount": 14
+          },
+          "MENU": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 82,
+            "bitCount": 14
+          },
+          "EXIT": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 83,
+            "bitCount": 14
+          },
+          "NUM_0": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 0,
+            "bitCount": 14
+          },
+          "NUM_1": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 1,
+            "bitCount": 14
+          },
+          "NUM_2": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 2,
+            "bitCount": 14
+          },
+          "NUM_3": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 3,
+            "bitCount": 14
+          },
+          "NUM_4": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 4,
+            "bitCount": 14
+          },
+          "NUM_5": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 5,
+            "bitCount": 14
+          },
+          "NUM_6": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 6,
+            "bitCount": 14
+          },
+          "NUM_7": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 7,
+            "bitCount": 14
+          },
+          "NUM_8": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 8,
+            "bitCount": 14
+          },
+          "NUM_9": {
+            "protocol": "RC5",
+            "address": 3,
+            "command": 9,
+            "bitCount": 14
+          }
+        }
+      }
+    ]
+  },
+  {
+    "brandId": "toshiba",
+    "brandName": "Toshiba",
+    "codeSets": [
+      {
+        "codeSetId": "tos_1",
+        "label": "Toshiba Regza (NEC 0x40)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 18,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 15,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 16,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 26,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 30,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 27,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 31,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 25,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 29,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 66,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 33,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 23,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 71,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 84,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 72,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 0,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 1,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 2,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 3,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 4,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 5,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 6,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 7,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 8,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 64,
+            "command": 9,
+            "bitCount": 32
+          }
+        }
+      },
+      {
+        "codeSetId": "tos_2",
+        "label": "Toshiba Smart TV (NEC 0x02)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 8,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 11,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 9,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 2,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 3,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 0,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 1,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 65,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 7,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 6,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 68,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 40,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 124,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 67,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 91,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 16,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 17,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 18,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 19,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 20,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 21,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 22,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 23,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 24,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 2,
+            "command": 25,
+            "bitCount": 32
+          }
+        }
+      }
+    ]
+  },
+  {
+    "brandId": "hisense",
+    "brandName": "Hisense",
+    "codeSets": [
+      {
+        "codeSetId": "his_1",
+        "label": "Hisense VIDAA / ULED (NEC 0x00)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 18,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 15,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 16,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 26,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 30,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 27,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 31,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 25,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 29,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 66,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 33,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 23,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 71,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 84,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 72,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 0,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 1,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 2,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 3,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 4,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 5,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 6,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 7,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 8,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 0,
+            "command": 9,
+            "bitCount": 32
+          }
+        }
+      },
+      {
+        "codeSetId": "his_2",
+        "label": "Hisense Google TV (NEC 0x04)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 8,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 11,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 9,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 2,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 3,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 0,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 1,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 65,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 7,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 6,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 68,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 40,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 124,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 67,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 91,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 16,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 17,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 18,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 19,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 20,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 21,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 22,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 23,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 24,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 4,
+            "command": 25,
+            "bitCount": 32
+          }
+        }
+      }
+    ]
+  },
+  {
+    "brandId": "panasonic",
+    "brandName": "Panasonic",
+    "codeSets": [
+      {
+        "codeSetId": "pan_1",
+        "label": "Panasonic Viera IR-1 (NEC 0x4004)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 8,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 11,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 9,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 2,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 3,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 0,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 1,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 65,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 7,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 6,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 68,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 40,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 124,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 67,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 91,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 16,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 17,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 18,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 19,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 20,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 21,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 22,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 23,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 24,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 16388,
+            "command": 25,
+            "bitCount": 32
+          }
+        }
+      },
+      {
+        "codeSetId": "pan_2",
+        "label": "Panasonic Android TV (NEC 0x01)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 18,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 15,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 16,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 26,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 30,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 27,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 31,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 25,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 29,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 66,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 33,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 23,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 71,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 84,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 72,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 0,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 1,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 2,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 3,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 4,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 5,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 6,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 7,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 8,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 9,
+            "bitCount": 32
+          }
+        }
+      }
+    ]
+  },
+  {
+    "brandId": "sharp",
+    "brandName": "Sharp",
+    "codeSets": [
+      {
+        "codeSetId": "sha_1",
+        "label": "Sharp Aquos IR-1 (NEC 0x01)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 18,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 15,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 16,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 26,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 30,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 27,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 31,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 25,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 29,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 66,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 33,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 23,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 71,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 84,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 72,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 0,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 1,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 2,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 3,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 4,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 5,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 6,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 7,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 8,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 1,
+            "command": 9,
+            "bitCount": 32
+          }
+        }
+      },
+      {
+        "codeSetId": "sha_2",
+        "label": "Sharp Smart TV IR-2 (NEC 0x11)",
+        "protocol": "NEC",
+        "keys": {
+          "POWER": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 8,
+            "bitCount": 32
+          },
+          "SOURCE": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 11,
+            "bitCount": 32
+          },
+          "MUTE": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 9,
+            "bitCount": 32
+          },
+          "VOL_UP": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 2,
+            "bitCount": 32
+          },
+          "VOL_DOWN": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 3,
+            "bitCount": 32
+          },
+          "CH_UP": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 0,
+            "bitCount": 32
+          },
+          "CH_DOWN": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 1,
+            "bitCount": 32
+          },
+          "DPAD_UP": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 64,
+            "bitCount": 32
+          },
+          "DPAD_DOWN": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 65,
+            "bitCount": 32
+          },
+          "DPAD_LEFT": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 7,
+            "bitCount": 32
+          },
+          "DPAD_RIGHT": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 6,
+            "bitCount": 32
+          },
+          "DPAD_CENTER": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 68,
+            "bitCount": 32
+          },
+          "BACK": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 40,
+            "bitCount": 32
+          },
+          "HOME": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 124,
+            "bitCount": 32
+          },
+          "MENU": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 67,
+            "bitCount": 32
+          },
+          "EXIT": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 91,
+            "bitCount": 32
+          },
+          "NUM_0": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 16,
+            "bitCount": 32
+          },
+          "NUM_1": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 17,
+            "bitCount": 32
+          },
+          "NUM_2": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 18,
+            "bitCount": 32
+          },
+          "NUM_3": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 19,
+            "bitCount": 32
+          },
+          "NUM_4": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 20,
+            "bitCount": 32
+          },
+          "NUM_5": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 21,
+            "bitCount": 32
+          },
+          "NUM_6": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 22,
+            "bitCount": 32
+          },
+          "NUM_7": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 23,
+            "bitCount": 32
+          },
+          "NUM_8": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 24,
+            "bitCount": 32
+          },
+          "NUM_9": {
+            "protocol": "NEC",
+            "address": 17,
+            "command": 25,
+            "bitCount": 32
+          }
+        }
+      }
+    ]
+  }
+]
