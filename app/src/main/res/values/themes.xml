@@ -1,3 +1,10 @@
 <resources>
-    <style name="Theme.ZazaTvRemote" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.ZazaTvRemote" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
+        <item name="android:statusBarColor">@color/surface_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>

@@ -1,0 +1,17 @@
+<resources>
+    <color name="primary">#0B57D0</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#D3E3FD</color>
+    <color name="on_primary_container">#041E49</color>
+    <color name="secondary">#00639B</color>
+    <color name="surface_bg">#F8FAFD</color>
+    <color name="card_surface">#FFFFFF</color>
+    <color name="power_red">#C5221F</color>
+    <color name="on_power_red">#FFFFFF</color>
+    <color name="terminal_bg">#111827</color>
+    <color name="terminal_text">#A7F3D0</color>
+    <color name="badge_ir_bg">#FEF3C7</color>
+    <color name="badge_ir_text">#92400E</color>
+    <color name="badge_wifi_bg">#DBEAFE</color>
+    <color name="badge_wifi_text">#1E40AF</color>
+</resources>

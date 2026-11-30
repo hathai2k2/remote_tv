@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/etManualName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Tên hiển thị (ví dụ: Samsung Phòng khách)"
+        android:inputType="text" />
+
+    <EditText
+        android:id="@+id/etManualHost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:hint="Địa chỉ IPv4 LAN (ví dụ: 192.168.1.50)"
+        android:inputType="textUri" />
+
+    <EditText
+        android:id="@+id/etManualPort"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:hint="Cổng (để trống lấy mặc định theo hãng)"
+        android:inputType="number" />
+
+    <Spinner
+        android:id="@+id/spinnerManualProtocol"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp" />
+</LinearLayout>

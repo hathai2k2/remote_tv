@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">Zaza TV Remote (Study)</string>
+    <string name="app_name">Zaza TV Remote</string>
+    <string name="subtitle_study">Điều khiển TV qua Hồng ngoại (IR) &amp; Wi-Fi LAN</string>
+    <string name="btn_add_ir">Thêm TV Hồng ngoại (IR)</string>
+    <string name="btn_add_wifi">Quét Smart TV Wi-Fi</string>
+    <string name="empty_remotes">Chưa có điều khiển TV nào được lưu.\nHãy chọn Thêm TV Hồng ngoại hoặc Quét Smart TV Wi-Fi bên trên.</string>
 </resources>
