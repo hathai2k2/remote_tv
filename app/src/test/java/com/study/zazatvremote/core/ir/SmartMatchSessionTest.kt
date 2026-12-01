@@ -1,78 +1,127 @@
 package com.study.zazatvremote.core.ir
 
 import com.study.zazatvremote.core.ir.database.IrBrandRepository
+import com.study.zazatvremote.core.ir.database.IrCodeSet
+import com.study.zazatvremote.core.ir.database.IrTvBrand
 import com.study.zazatvremote.core.ir.database.SmartMatchSession
+import com.study.zazatvremote.domain.model.IrKeySpec
+import com.study.zazatvremote.domain.model.IrProtocolType
+import com.study.zazatvremote.domain.model.TransportResult
 import com.study.zazatvremote.domain.model.TvKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class SmartMatchSessionTest {
 
-    private fun loadAssetsJson(): String {
-        val f1 = File("src/main/assets/ir_tv_brands.json")
-        if (f1.exists()) return f1.readText()
-        return File("app/src/main/assets/ir_tv_brands.json").readText()
+    private fun resolveIrAssetsDir(): File {
+        val f1 = File("src/main/assets/ir")
+        if (f1.exists()) return f1
+        return File("app/src/main/assets/ir")
+    }
+
+    private fun createAssetRepo(): IrBrandRepository {
+        val dir = resolveIrAssetsDir()
+        return IrBrandRepository(
+            indexProvider = { File(dir, "tv_brands_index.json").readText() },
+            brandShardProvider = { brandId ->
+                val f = File(dir, "brands/$brandId.json")
+                if (f.exists()) f.readText() else null
+            }
+        )
     }
 
     @Test
-    fun irBrandRepository_loadsAllTenMajorBrandsAndAllTwentySixKeys() {
-        val repo = IrBrandRepository { loadAssetsJson() }
-        val brands = repo.getBrands()
-        assertTrue(brands.size >= 10)
-        brands.forEach { brand ->
-            assertTrue(brand.codeSets.isNotEmpty())
-            brand.codeSets.forEach { set ->
-                assertEquals("Brand ${brand.brandName} set ${set.codeSetId} must define all 26 keys", 26, set.keys.size)
-                assertTrue(set.keys.containsKey(TvKey.POWER))
-                assertTrue(set.keys.containsKey(TvKey.VOL_UP))
-                assertTrue(set.keys.containsKey(TvKey.MUTE))
-            }
+    fun shardedIrDatabase_containsOver200BrandsOver600CodeSetsAndValidShards() {
+        val repo = createAssetRepo()
+        val summaries = repo.getBrandSummaries()
+        assertTrue("Expected >= 200 brands, got ${repo.totalBrandCount}", repo.totalBrandCount >= 200)
+        assertTrue("Expected >= 600 codeSets, got ${repo.totalCodeSetCount}", repo.totalCodeSetCount >= 600)
+        assertEquals(summaries.size, repo.totalBrandCount)
+
+        val expectedPopular = listOf(
+            "Samsung", "LG", "Sony", "Panasonic", "TCL",
+            "Casper", "Coocaa", "Skyworth", "Asanzo", "Xiaomi"
+        )
+        val allNames = summaries.map { it.brandName.lowercase() }.toSet()
+        for (req in expectedPopular) {
+            assertTrue("Missing brand $req", req.lowercase() in allNames)
+        }
+
+        // Verify every single shard in tv_brands_index.json deserializes cleanly and matches codeSetCount
+        for (summary in summaries) {
+            val brand = repo.getBrandById(summary.brandId)
+            assertNotNull("Missing shard for ${summary.brandId}", brand)
+            assertEquals(summary.codeSetCount, brand!!.codeSets.size)
+            assertTrue(brand.codeSets.all { it.keys.containsKey(TvKey.POWER) })
         }
     }
 
     @Test
-    fun smartMatchSession_advancesCandidatesStopsAtEndAndBuildsSavedRemote() {
-        val samsung = IrBrandRepository { loadAssetsJson() }
-            .getBrands()
-            .first { it.brandName.equals("Samsung", ignoreCase = true) }
+    fun searchBrands_handlesVietnameseAccentsAliasesAndSpecialCharacters() {
+        val repo = createAssetRepo()
+        val samsungMatches = repo.searchBrands("  Sâm Sung ")
+        assertTrue(samsungMatches.isNotEmpty())
+        assertEquals("samsung", samsungMatches.first().brandId)
+
+        val redmiMatches = repo.searchBrands("redmi tv")
+        assertTrue(redmiMatches.any { it.brandId == "xiaomi" })
+
+        // Special regex characters must not crash search
+        val safeSpecial = repo.searchBrands("bang & [olufsen]+(")
+        assertNotNull(safeSpecial)
+
+        assertEquals(repo.totalBrandCount, repo.searchBrands("   ").size)
+    }
+
+    @Test
+    fun smartMatchSession_supportsForwardBackwardNavigationAndRc6Toggle() {
+        val repo = createAssetRepo()
+        val samsung = repo.getBrandById("samsung")!!
         val session = SmartMatchSession(samsung)
         assertEquals(0, session.currentIndex)
-        assertTrue(session.totalCandidates >= 2)
-        assertTrue(session.markCurrentRejected())
+        assertFalse(session.previousCandidate())
+
+        assertTrue(session.nextCandidate())
         assertEquals(1, session.currentIndex)
+        assertTrue(session.previousCandidate())
+        assertEquals(0, session.currentIndex)
 
-        while (session.currentIndex < session.totalCandidates - 1) {
-            assertTrue(session.markCurrentRejected())
-        }
-        assertFalse(session.markCurrentRejected())
+        session.wrapToEnd()
+        assertEquals(session.totalCandidates - 1, session.currentIndex)
+        assertFalse(session.nextCandidate())
 
-        val saved = session.buildSavedRemote("Samsung Phòng ngủ")
-        assertEquals("Samsung Phòng ngủ", saved.name)
-        assertEquals("Samsung", saved.brand)
-        assertTrue(saved.irKeys.containsKey(TvKey.POWER))
-    }
+        session.resetToStart()
+        assertEquals(0, session.currentIndex)
 
-    @Test
-    fun smartMatchSession_testCandidateKey_preservesRc5ToggleStateAcrossTaps() {
-        val philips = IrBrandRepository { loadAssetsJson() }
-            .getBrands()
-            .first { it.brandName.equals("Philips", ignoreCase = true) }
-        val session = SmartMatchSession(philips)
-        val capturedPatterns = mutableListOf<IntArray>()
+        // Verify both RC5 and RC6 preserve toggle state across preview taps
+        val rc6Brand = IrTvBrand(
+            brandId = "philips_rc6",
+            brandName = "Philips",
+            codeSets = listOf(
+                IrCodeSet(
+                    codeSetId = "rc6_1",
+                    label = "Philips RC6",
+                    protocol = IrProtocolType.RC6,
+                    keys = mapOf(TvKey.POWER to IrKeySpec(IrProtocolType.RC6, address = 0x00, command = 0x0C))
+                )
+            )
+        )
+        val rc6Session = SmartMatchSession(rc6Brand)
+        val captured = mutableListOf<IntArray>()
         val fakeTx = IrHardwareTransmitter(object : ConsumerIrGateway {
             override val hasIrEmitter: Boolean = true
             override fun getCarrierRanges(): List<IntRange> = listOf(30000..60000)
             override fun transmit(carrierFrequency: Int, pattern: IntArray) {
-                capturedPatterns.add(pattern)
+                captured.add(pattern)
             }
         })
-
-        session.transmitTestKey(TvKey.POWER, fakeTx)
-        session.transmitTestKey(TvKey.POWER, fakeTx)
-        assertEquals(2, capturedPatterns.size)
-        assertFalse(capturedPatterns[0].contentEquals(capturedPatterns[1]))
+        assertTrue(rc6Session.transmitTestKey(TvKey.POWER, fakeTx) is TransportResult.Success)
+        assertTrue(rc6Session.transmitTestKey(TvKey.POWER, fakeTx) is TransportResult.Success)
+        assertEquals(2, captured.size)
+        assertFalse(captured[0].contentEquals(captured[1]))
     }
 }

@@ -3,6 +3,7 @@ package com.study.zazatvremote.core.ir.database
 import com.study.zazatvremote.core.ir.IrHardwareTransmitter
 import com.study.zazatvremote.core.ir.IrTvTransport
 import com.study.zazatvremote.core.ir.protocol.Rc5Encoder
+import com.study.zazatvremote.core.ir.protocol.Rc6Encoder
 import com.study.zazatvremote.domain.model.RemoteMode
 import com.study.zazatvremote.domain.model.SavedTvRemote
 import com.study.zazatvremote.domain.model.TransportResult
@@ -20,6 +21,7 @@ class SmartMatchSession(val brand: IrTvBrand) {
     }
 
     private val rc5Encoder = Rc5Encoder()
+    private val rc6Encoder = Rc6Encoder()
 
     var currentIndex: Int = 0
         private set
@@ -30,16 +32,16 @@ class SmartMatchSession(val brand: IrTvBrand) {
     val currentCandidate: IrCodeSet
         get() = brand.codeSets[currentIndex]
 
-    val recommendedTestKeys: List<TvKey> = listOf(TvKey.POWER, TvKey.VOL_UP, TvKey.MUTE)
+    val recommendedTestKeys: List<TvKey> = listOf(TvKey.POWER, TvKey.VOL_UP, TvKey.VOL_DOWN, TvKey.MUTE)
 
     fun transmitTestKey(key: TvKey, transmitter: IrHardwareTransmitter): TransportResult {
         val spec = currentCandidate.keys[key]
             ?: return TransportResult.UnsupportedKey("Bộ mã ${currentCandidate.label} chưa có phím ${key.labelVi}")
-        val previewTransport = IrTvTransport(buildSavedRemote("Preview"), transmitter, rc5Encoder)
+        val previewTransport = IrTvTransport(buildSavedRemote("Preview"), transmitter, rc5Encoder, rc6Encoder)
         return previewTransport.transmitSpec(spec)
     }
 
-    fun markCurrentRejected(): Boolean {
+    fun nextCandidate(): Boolean {
         if (currentIndex + 1 < totalCandidates) {
             currentIndex++
             return true
@@ -47,8 +49,22 @@ class SmartMatchSession(val brand: IrTvBrand) {
         return false
     }
 
+    fun previousCandidate(): Boolean {
+        if (currentIndex > 0) {
+            currentIndex--
+            return true
+        }
+        return false
+    }
+
+    fun markCurrentRejected(): Boolean = nextCandidate()
+
     fun resetToStart() {
         currentIndex = 0
+    }
+
+    fun wrapToEnd() {
+        currentIndex = totalCandidates - 1
     }
 
     fun buildSavedRemote(customName: String): SavedTvRemote {
