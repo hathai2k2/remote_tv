@@ -35,12 +35,27 @@ class SmartMatchSessionTest {
     }
 
     @Test
-    fun shardedIrDatabase_containsOver200BrandsOver600CodeSetsAndValidShards() {
+    fun shardedIrDatabase_containsOver200BrandsOver1500CodeSetsAndDeepMajorBrands() {
         val repo = createAssetRepo()
         val summaries = repo.getBrandSummaries()
         assertTrue("Expected >= 200 brands, got ${repo.totalBrandCount}", repo.totalBrandCount >= 200)
-        assertTrue("Expected >= 600 codeSets, got ${repo.totalCodeSetCount}", repo.totalCodeSetCount >= 600)
+        assertTrue("Expected >= 1500 codeSets, got ${repo.totalCodeSetCount}", repo.totalCodeSetCount >= 1500)
         assertEquals(summaries.size, repo.totalBrandCount)
+
+        assertTrue(repo.getBrandById("samsung")!!.codeSets.size >= 40)
+        assertTrue(repo.getBrandById("sony")!!.codeSets.size >= 40)
+        assertTrue(repo.getBrandById("lg")!!.codeSets.size >= 30)
+        assertTrue(repo.getBrandById("panasonic")!!.codeSets.size >= 30)
+        assertTrue(repo.getBrandById("philips")!!.codeSets.size >= 40)
+
+        // Verify Tier-1 ordering: first 3 Samsung candidates must have distinct (POWER, VOL_UP) specs
+        val samsungTop3 = repo.getBrandById("samsung")!!.codeSets.take(3)
+        val pvSigs = samsungTop3.map { cs ->
+            val p = cs.keys[TvKey.POWER]
+            val v = cs.keys[TvKey.VOL_UP]
+            listOf(p?.protocol, p?.address, p?.subdevice, p?.command, v?.command, p?.rawPattern?.take(6))
+        }.toSet()
+        assertEquals("First 3 Samsung sets must have distinct Power/Vol waveforms", 3, pvSigs.size)
 
         val expectedPopular = listOf(
             "Samsung", "LG", "Sony", "Panasonic", "TCL",
@@ -159,5 +174,33 @@ class SmartMatchSessionTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun smartMatchSession_jumpToAndSearchCandidates_handlesBoundsAndModelCodes() {
+        val customBrand = IrTvBrand(
+            brandId = "samsung",
+            brandName = "Samsung",
+            codeSets = listOf(
+                IrCodeSet("s1", "Samsung Smart TV (Samsung32)", IrProtocolType.SAMSUNG32, mapOf(TvKey.POWER to IrKeySpec(IrProtocolType.SAMSUNG32, 7, command = 2))),
+                IrCodeSet("s2", "Samsung BN59-01175N UHD (SAMSUNG32)", IrProtocolType.SAMSUNG32, mapOf(TvKey.POWER to IrKeySpec(IrProtocolType.SAMSUNG32, 7, command = 2))),
+                IrCodeSet("s3", "Samsung AA59-00582A Plasma (NECX)", IrProtocolType.NECX, mapOf(TvKey.POWER to IrKeySpec(IrProtocolType.NECX, 7, subdevice = 7, command = 2)))
+            )
+        )
+        val session = SmartMatchSession(customBrand)
+        assertFalse(session.jumpTo(-1))
+        assertFalse(session.jumpTo(3))
+        assertEquals(0, session.currentIndex)
+
+        assertTrue(session.jumpTo(2))
+        assertEquals(2, session.currentIndex)
+
+        // Match stripped alphanumeric model queries ("bn59 01175" -> "BN59-01175N")
+        val hits = session.searchCandidates("  bn59 01175 ")
+        assertEquals(1, hits.size)
+        assertEquals(1, hits.first().index)
+        assertEquals("s2", hits.first().codeSet.codeSetId)
+
+        assertEquals(3, session.searchCandidates("").size)
     }
 }

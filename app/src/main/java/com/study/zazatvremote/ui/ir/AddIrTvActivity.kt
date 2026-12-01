@@ -57,9 +57,10 @@ class AddIrTvActivity : AppCompatActivity() {
 
         setupPopularBrandChips()
         binding.btnSelectBrand.setOnClickListener { showBrandPickerBottomSheet() }
+        binding.btnPickCodeSet.setOnClickListener { showCodeSetPickerBottomSheet() }
 
         // Mặc định chọn hãng đầu tiên (Samsung)
-        brandRepo.getBrandSummaries().firstOrNull()?.let { selectBrand(it) }
+        brandRepo.getBrandSummaries().firstOrNull()?.let { selectBrand(it, forceReload = true) }
 
         binding.btnTestPower.setOnClickListener { testCandidateKey(TvKey.POWER) }
         binding.btnTestVolUp.setOnClickListener { testCandidateKey(TvKey.VOL_UP) }
@@ -113,7 +114,11 @@ class AddIrTvActivity : AppCompatActivity() {
         }
     }
 
-    private fun selectBrand(summary: IrTvBrandSummary) {
+    private fun selectBrand(summary: IrTvBrandSummary, forceReload: Boolean = false) {
+        if (!forceReload && selectedSummary?.brandId == summary.brandId) {
+            popularChipMap[summary.brandId]?.isChecked = true
+            return
+        }
         val brandDetail = brandRepo.getBrandById(summary.brandId)
         if (brandDetail == null || brandDetail.codeSets.isEmpty()) {
             ToastDisplayer.show(this, "Không nạp được dữ liệu hãng ${summary.brandName}")
@@ -152,7 +157,51 @@ class AddIrTvActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val filtered = brandRepo.searchBrands(s?.toString().orEmpty())
-                adapter.submitList(filtered)
+                adapter.submitList(filtered) {
+                    sheet.rvBrands.scrollToPosition(0)
+                }
+                sheet.tvNoBrandMatch.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+            }
+        })
+
+        dialog.show()
+    }
+
+    private fun showCodeSetPickerBottomSheet() {
+        val session = currentSession ?: return
+        val dialog = BottomSheetDialog(this)
+        val sheet = BottomSheetBrandPickerBinding.inflate(layoutInflater)
+        dialog.setContentView(sheet.root)
+
+        sheet.tvPickerTitle.text = "Chọn bộ mã / Model ${session.brand.brandName}"
+        sheet.tvPickerStats.text =
+            "${session.totalCandidates} bộ mã (các bộ đầu ưu tiên khác sóng Nguồn/Vol để dò nhanh)"
+        sheet.etSearchBrand.hint = "Tìm mã remote/model (VD: BN59, AKB, RM-ED, Viera, RC6...)"
+        sheet.tvNoBrandMatch.text = "Không có bộ mã nào khớp từ khóa."
+
+        val adapter = IrCodeSetAdapter(
+            activeIndexProvider = { session.currentIndex },
+            onSelect = { chosen ->
+                if (session.jumpTo(chosen.index)) {
+                    renderSession()
+                }
+                dialog.dismiss()
+            }
+        )
+        sheet.rvBrands.layoutManager = LinearLayoutManager(this)
+        sheet.rvBrands.adapter = adapter
+        adapter.submitList(session.searchCandidates("")) {
+            sheet.rvBrands.scrollToPosition(session.currentIndex)
+        }
+
+        sheet.etSearchBrand.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val filtered = session.searchCandidates(s?.toString().orEmpty())
+                adapter.submitList(filtered) {
+                    sheet.rvBrands.scrollToPosition(0)
+                }
                 sheet.tvNoBrandMatch.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
             }
         })
@@ -167,6 +216,8 @@ class AddIrTvActivity : AppCompatActivity() {
             "Bộ mã ${session.currentIndex + 1}/${session.totalCandidates}: ${candidate.label}"
         binding.tvCandidateProtocol.text =
             "Giao thức: ${candidate.protocol.displayName} • Hỗ trợ ${candidate.keys.size}/26 phím"
+        binding.btnPickCodeSet.text =
+            "Danh sách / Tìm nhanh trong ${session.totalCandidates} bộ mã ${session.brand.brandName}"
     }
 
     private fun testCandidateKey(key: TvKey) {

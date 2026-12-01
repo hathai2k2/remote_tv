@@ -452,6 +452,19 @@ def full_keymap_signature(keys: Dict[str, dict]) -> Tuple:
     return tuple((k, key_spec_token(keys[k])) for k in VALID_TV_KEYS if k in keys)
 
 
+def is_sane_keymap(keys: Dict[str, dict]) -> bool:
+    if "POWER" not in keys or len(keys) < 4:
+        return False
+    unique_signals = {key_spec_token(v) for v in keys.values()}
+    if len(unique_signals) < max(3, (len(keys) + 1) // 2):
+        return False
+    # POWER, VOL_UP, MUTE không được mang cùng một tín hiệu y hệt nhau
+    core = [key_spec_token(keys[k]) for k in ("POWER", "VOL_UP", "MUTE") if k in keys]
+    if len(set(core)) != len(core):
+        return False
+    return True
+
+
 def codeset_signature(keys: Dict[str, dict]) -> Tuple:
     return (
         key_spec_token(keys.get("POWER")),
@@ -899,6 +912,8 @@ def compile_database(src_dir: Path) -> Tuple[int, int]:
         seen_sigs = set()
         unique_items: List[Tuple[str, Dict[str, dict], int]] = []
         for label, keys, weight in candidates:
+            if not is_sane_keymap(keys):
+                continue
             sig = full_keymap_signature(keys) if is_major else codeset_signature(keys)
             if sig in seen_sigs:
                 continue

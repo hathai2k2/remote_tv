@@ -10,9 +10,14 @@ import com.study.zazatvremote.domain.model.TransportResult
 import com.study.zazatvremote.domain.model.TvKey
 import java.util.UUID
 
+data class IndexedCodeSet(
+    val index: Int,
+    val codeSet: IrCodeSet
+)
+
 /**
  * Phiên dò mã từng bước (Smart Match) mô phỏng luồng irdbGetTestKeys / irdbInitKeyMatch
- * của ZaZa Remote: thử lần lượt từng bộ mã của hãng đã chọn với các phím kiểm tra nhanh.
+ * của ZaZa Remote: thử lần lượt từng bộ mã của hãng đã chọn hoặc nhảy thẳng tới mã Model.
  */
 class SmartMatchSession(val brand: IrTvBrand) {
 
@@ -22,6 +27,12 @@ class SmartMatchSession(val brand: IrTvBrand) {
 
     private val rc5Encoder = Rc5Encoder()
     private val rc6Encoder = Rc6Encoder()
+    private val previewStubRemote = SavedTvRemote(
+        id = "preview_${brand.brandId}",
+        name = "Preview",
+        brand = brand.brandName,
+        mode = RemoteMode.IR
+    )
 
     var currentIndex: Int = 0
         private set
@@ -37,8 +48,31 @@ class SmartMatchSession(val brand: IrTvBrand) {
     fun transmitTestKey(key: TvKey, transmitter: IrHardwareTransmitter): TransportResult {
         val spec = currentCandidate.keys[key]
             ?: return TransportResult.UnsupportedKey("Bộ mã ${currentCandidate.label} chưa có phím ${key.labelVi}")
-        val previewTransport = IrTvTransport(buildSavedRemote("Preview"), transmitter, rc5Encoder, rc6Encoder)
+        val previewTransport = IrTvTransport(previewStubRemote, transmitter, rc5Encoder, rc6Encoder)
         return previewTransport.transmitSpec(spec)
+    }
+
+    fun jumpTo(index: Int): Boolean {
+        if (index !in 0 until totalCandidates) return false
+        currentIndex = index
+        return true
+    }
+
+    fun searchCandidates(query: String): List<IndexedCodeSet> {
+        val allIndexed = brand.codeSets.mapIndexed { idx, cs -> IndexedCodeSet(idx, cs) }
+        val normQuery = IrBrandRepository.normalizeForSearch(query)
+        if (normQuery.isEmpty()) return allIndexed
+        val alnumQuery = normQuery.replace(NON_ALNUM_REGEX, "")
+
+        return allIndexed.filter { item ->
+            val combined = "${item.index + 1} ${item.codeSet.label} ${item.codeSet.protocol.displayName}"
+            val normTarget = IrBrandRepository.normalizeForSearch(combined)
+            if (normTarget.contains(normQuery)) {
+                true
+            } else {
+                alnumQuery.isNotEmpty() && normTarget.replace(NON_ALNUM_REGEX, "").contains(alnumQuery)
+            }
+        }
     }
 
     fun nextCandidate(): Boolean {
@@ -77,5 +111,9 @@ class SmartMatchSession(val brand: IrTvBrand) {
             mode = RemoteMode.IR,
             irKeys = chosen.keys
         )
+    }
+
+    companion object {
+        private val NON_ALNUM_REGEX = "[^a-z0-9]".toRegex()
     }
 }
