@@ -1,10 +1,13 @@
 package com.study.zazatvremote.ui.ir
 
+import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -14,6 +17,7 @@ import com.study.zazatvremote.core.ir.IrHardwareTransmitter
 import com.study.zazatvremote.core.ir.database.IrBrandRepository
 import com.study.zazatvremote.core.ir.database.IrTvBrandSummary
 import com.study.zazatvremote.core.ir.database.SmartMatchSession
+import com.study.zazatvremote.core.ir.protocol.FlipperIrFileParser
 import com.study.zazatvremote.core.ir.protocol.ProntoHexDecoder
 import com.study.zazatvremote.data.repository.SavedRemoteRepository
 import com.study.zazatvremote.databinding.ActivityAddIrTvBinding
@@ -41,6 +45,14 @@ class AddIrTvActivity : AppCompatActivity() {
     private var selectedSummary: IrTvBrandSummary? = null
     private var currentSession: SmartMatchSession? = null
     private val popularChipMap = LinkedHashMap<String, Chip>()
+
+    private val importIrLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            handleImportedIrUri(uri)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,6 +108,9 @@ class AddIrTvActivity : AppCompatActivity() {
             finish()
         }
 
+        binding.btnImportIrFile.setOnClickListener {
+            importIrLauncher.launch(arrayOf("*/*"))
+        }
         binding.btnOpenProntoHex.setOnClickListener { showProntoHexDialog() }
     }
 
@@ -291,4 +306,61 @@ class AddIrTvActivity : AppCompatActivity() {
         }
         dialog.show()
     }
+
+    private fun handleImportedIrUri(uri: Uri) {
+        val displayName = queryDisplayName(uri)
+        val rawTextResult = runCatching {
+            contentResolver.openInputStream(uri)?.use { stream ->
+                val maxBytes = 1024 * 1024
+                val buffer = ByteArray(8192)
+                val out = java.io.ByteArrayOutputStream()
+                var total = 0
+                while (true) {
+                    val read = stream.read(buffer)
+                    if (read < 0) break
+                    total += read
+                    if (total > maxBytes) {
+                        throw IllegalArgumentException("File quá lớn (> 1 MB), không phải file .ir văn bản")
+                    }
+                    out.write(buffer, 0, read)
+                }
+                out.toString(Charsets.UTF_8.name())
+            } ?: throw IllegalArgumentException("Không thể đọc nội dung file đã chọn")
+        }
+
+        val parsed = rawTextResult.fold(
+            onSuccess = { FlipperIrFileParser.parse(displayName, it) },
+            onFailure = { Result.failure(it) }
+        )
+
+        parsed.fold(
+            onSuccess = { saved ->
+                savedRepo.save(saved)
+                ToastDisplayer.show(
+                    this,
+                    "Đã nhập remote '${saved.name}' (${saved.irKeys.size}/26 phím TV)"
+                )
+                startActivity(RemoteControlActivity.createIntent(this, saved.id))
+                finish()
+            },
+            onFailure = { err ->
+                ToastDisplayer.show(
+                    this,
+                    err.message ?: "File .ir không hợp lệ",
+                    Toast.LENGTH_LONG
+                )
+            }
+        )
+    }
+
+    private fun queryDisplayName(uri: Uri): String? = runCatching {
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (idx >= 0) cursor.getString(idx) else null
+            } else {
+                null
+            }
+        } ?: uri.lastPathSegment
+    }.getOrNull()
 }
