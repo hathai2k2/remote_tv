@@ -164,4 +164,45 @@ class IrEncodersTest {
         }
         assertEquals(listOf(38000, 38000, 37000, 36000, 38000, 38000, 56000, 40000), sentFreqs)
     }
+
+    @Test
+    fun nec42And16BitNecExtCommand_encodeAll42BitsOnLongWithoutOverflow() {
+        val nec42 = NecEncoder.encode42(address = 0x011F, command = 0x16, extended = false)
+        assertEquals(38000, nec42.frequencyHz)
+        assertEquals(88, nec42.patternMicros.size)
+        // ~0x16 & 0xFF = 0xE9 = 0b1110_1001 -> bit 34 is 1 (space at 2 + 34*2 + 1 = 71 is 1690), bit 35 is 0 (space at 73 is 560)
+        assertEquals(1690, nec42.patternMicros[71])
+        assertEquals(560, nec42.patternMicros[73])
+
+        val nec42Ext = NecEncoder.encode42(address = 0x02A551F, command = 0x9966, extended = true)
+        assertEquals(88, nec42Ext.patternMicros.size)
+
+        // 16-bit NECext command (0x1234 -> high byte 0x12 != ~0x34)
+        val ext16 = NecEncoder.encode(address = 0x04, command = 0x1234, subdevice = 0xAA)
+        // Bit 24 is bit 0 of high command byte 0x12 (0b0001_0010 -> bit 0 is 0 -> space at 2 + 24*2 + 1 = 51 is 560; bit 1 is 1 -> space at 53 is 1690)
+        assertEquals(560, ext16.patternMicros[51])
+        assertEquals(1690, ext16.patternMicros[53])
+
+        val fakeTx = IrHardwareTransmitter(object : ConsumerIrGateway {
+            override val hasIrEmitter: Boolean = true
+            override fun getCarrierRanges(): List<IntRange> = listOf(30000..60000)
+            override fun transmit(carrierFrequency: Int, pattern: IntArray) {
+                assertEquals(88, pattern.size)
+            }
+        })
+        val dummy = com.study.zazatvremote.domain.model.SavedTvRemote(
+            id = "t42", name = "Sanyo", brand = "Sanyo", mode = com.study.zazatvremote.domain.model.RemoteMode.IR
+        )
+        val transport = IrTvTransport(dummy, fakeTx)
+        assertTrue(
+            transport.transmitSpec(
+                com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.NEC42, address = 0x011F, command = 0x16)
+            ) is com.study.zazatvremote.domain.model.TransportResult.Success
+        )
+        assertTrue(
+            transport.transmitSpec(
+                com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.NEC42_EXT, address = 0x02A551F, command = 0x9966)
+            ) is com.study.zazatvremote.domain.model.TransportResult.Success
+        )
+    }
 }

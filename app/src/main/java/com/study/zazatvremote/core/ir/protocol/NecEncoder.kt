@@ -34,8 +34,12 @@ object NecEncoder {
                 a or ((a.inv() and 0xFF) shl 8)
             }
         }
-        val cmd = command and 0xFF
-        val cmdWord = cmd or ((cmd.inv() and 0xFF) shl 8)
+        val cmdWord = if (command > 0xFF) {
+            command and 0xFFFF
+        } else {
+            val cmd = command and 0xFF
+            cmd or ((cmd.inv() and 0xFF) shl 8)
+        }
         val frame32 = (addrWord.toLong() and 0xFFFFL) or ((cmdWord.toLong() and 0xFFFFL) shl 16)
 
         val pulses = IntArray(68)
@@ -56,7 +60,40 @@ object NecEncoder {
             subdevice != null && subdevice >= 0 -> "NECext"
             else -> "NEC"
         }
-        val summary = "IR $protoTag 38kHz [addr=0x${addrWord.toString(16).uppercase()}, cmd=0x${cmd.toString(16).uppercase()}, 68 xung]"
+        val summary = "IR $protoTag 38kHz [addr=0x${addrWord.toString(16).uppercase()}, cmd=0x${cmdWord.toString(16).uppercase()}, 68 xung]"
         return IrSignal(CARRIER_HZ, pulses, summary)
+    }
+
+    fun encode42(address: Int, command: Int, extended: Boolean = false): IrSignal {
+        val frame42: Long = if (extended) {
+            val addr26 = address.toLong() and 0x3FFFFFFL
+            val cmd16 = command.toLong() and 0xFFFFL
+            addr26 or (cmd16 shl 26)
+        } else {
+            val addr13 = address.toLong() and 0x1FFFL
+            val invAddr13 = addr13.inv() and 0x1FFFL
+            val cmd8 = command.toLong() and 0xFFL
+            val invCmd8 = cmd8.inv() and 0xFFL
+            addr13 or (invAddr13 shl 13) or (cmd8 shl 26) or (invCmd8 shl 34)
+        }
+
+        val pulses = IntArray(88)
+        pulses[0] = HEADER_MARK
+        pulses[1] = HEADER_SPACE
+        var idx = 2
+        for (bit in 0 until 42) {
+            pulses[idx++] = BIT_MARK
+            val isOne = ((frame42 ushr bit) and 1L) == 1L
+            pulses[idx++] = if (isOne) ONE_SPACE else ZERO_SPACE
+        }
+        pulses[idx++] = BIT_MARK
+        pulses[idx] = TRAILER_SPACE
+
+        val tag = if (extended) "NEC42ext" else "NEC42"
+        return IrSignal(
+            CARRIER_HZ,
+            pulses,
+            "IR $tag 38kHz [addr=0x${address.toString(16).uppercase()}, cmd=0x${command.toString(16).uppercase()}, 88 xung]"
+        )
     }
 }

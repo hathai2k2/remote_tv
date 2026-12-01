@@ -9,6 +9,8 @@ enum class IrProtocolType(val displayName: String) {
     NEC("NEC (38 kHz)"),
     NEC_EXT("NEC Extended 16-bit (38 kHz)"),
     NECX("NECx (38 kHz)"),
+    NEC42("NEC 42-bit (38 kHz)"),
+    NEC42_EXT("NEC 42-bit Ext (38 kHz)"),
     SAMSUNG32("Samsung32 (38 kHz)"),
     SONY_SIRC("Sony SIRC (40 kHz)"),
     RC5("Philips RC5 (36 kHz)"),

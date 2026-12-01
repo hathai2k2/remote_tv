@@ -53,6 +53,12 @@ class IrTvTransport(
                     leaderMarkMicros = 4500
                 )
             )
+            IrProtocolType.NEC42 -> Result.success(
+                NecEncoder.encode42(spec.address, spec.command, extended = false)
+            )
+            IrProtocolType.NEC42_EXT -> Result.success(
+                NecEncoder.encode42(spec.address, spec.command, extended = true)
+            )
             IrProtocolType.SAMSUNG32 -> Result.success(
                 Samsung32Encoder.encode(spec.address, spec.command)
             )
