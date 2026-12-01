@@ -37,24 +37,53 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/tvIrDbStats"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="1. Chọn hãng TV"
+            android:layout_marginTop="8dp"
+            android:text="Kho offline: Đang nạp..."
+            android:textColor="#0B57D0"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="1. Chọn hoặc tìm hãng TV"
             android:textColor="#111827"
             android:textSize="15sp"
             android:textStyle="bold" />
 
-        <Spinner
-            android:id="@+id/spinnerBrand"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSelectBrand"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="6dp" />
+            android:layout_height="52dp"
+            android:layout_marginTop="6dp"
+            android:gravity="start|center_vertical"
+            android:text="Samsung • Đổi / Tìm hãng"
+            android:textAllCaps="false"
+            app:cornerRadius="12dp" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupPopularBrands"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true"
+                app:singleSelection="true" />
+        </HorizontalScrollView>
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             app:cardBackgroundColor="@color/card_surface"
             app:cardCornerRadius="14dp">
 
@@ -68,7 +97,7 @@
                     android:id="@+id/tvCandidateHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Bộ mã 1/2"
+                    android:text="Bộ mã 1/1"
                     android:textColor="#0B57D0"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -100,29 +129,54 @@
                         android:id="@+id/btnTestPower"
                         android:layout_width="0dp"
                         android:layout_height="48dp"
-                        android:layout_marginEnd="4dp"
+                        android:layout_marginEnd="3dp"
                         android:layout_weight="1"
                         android:backgroundTint="@color/power_red"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="4dp"
                         android:text="Nguồn"
-                        android:textColor="@color/on_power_red" />
+                        android:textColor="@color/on_power_red"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnTestVolUp"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
                         android:layout_height="48dp"
-                        android:layout_marginHorizontal="4dp"
+                        android:layout_marginHorizontal="3dp"
                         android:layout_weight="1"
-                        android:text="Vol +" />
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="Vol +"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTestVolDown"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="Vol -"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnTestMute"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="0dp"
                         android:layout_height="48dp"
-                        android:layout_marginStart="4dp"
+                        android:layout_marginStart="3dp"
                         android:layout_weight="1"
-                        android:text="Mute" />
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="Mute"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView
@@ -137,14 +191,6 @@
                     android:textColor="@color/terminal_text"
                     android:textSize="12sp" />
 
-                <EditText
-                    android:id="@+id/etRemoteName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:hint="Tên lưu điều khiển (ví dụ: TV Phòng khách)"
-                    android:inputType="text" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -152,22 +198,43 @@
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPrevCodeSet"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:text="« Mã trước"
+                        android:textAllCaps="false" />
+
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnNextCodeSet"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:text="Thử mã tiếp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnConfirmSaveIr"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
+                        android:layout_height="46dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="TV nhận • Lưu" />
+                        android:text="Mã tiếp »"
+                        android:textAllCaps="false" />
                 </LinearLayout>
+
+                <EditText
+                    android:id="@+id/etRemoteName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="Tên lưu điều khiển (ví dụ: TV Phòng khách)"
+                    android:importantForAutofill="no"
+                    android:inputType="text" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnConfirmSaveIr"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="8dp"
+                    android:text="TV nhận • Lưu điều khiển"
+                    android:textAllCaps="false"
+                    app:cornerRadius="12dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

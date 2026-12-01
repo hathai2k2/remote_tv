@@ -83,9 +83,6 @@ class IrBrandRepository(
         return parsed
     }
 
-    fun getBrands(): List<IrTvBrand> =
-        cachedSummaries.mapNotNull { getBrandById(it.brandId) }
-
     companion object {
         private const val INDEX_ASSET_PATH = "ir/tv_brands_index.json"
         private const val BRANDS_ASSET_DIR = "ir/brands"

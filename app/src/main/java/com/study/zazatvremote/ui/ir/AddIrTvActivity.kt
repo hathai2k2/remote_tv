@@ -1,19 +1,23 @@
 package com.study.zazatvremote.ui.ir
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.chip.Chip
 import com.study.zazatvremote.core.ir.IrHardwareTransmitter
 import com.study.zazatvremote.core.ir.database.IrBrandRepository
-import com.study.zazatvremote.core.ir.database.IrTvBrand
+import com.study.zazatvremote.core.ir.database.IrTvBrandSummary
 import com.study.zazatvremote.core.ir.database.SmartMatchSession
 import com.study.zazatvremote.core.ir.protocol.ProntoHexDecoder
 import com.study.zazatvremote.data.repository.SavedRemoteRepository
 import com.study.zazatvremote.databinding.ActivityAddIrTvBinding
+import com.study.zazatvremote.databinding.BottomSheetBrandPickerBinding
 import com.study.zazatvremote.databinding.DialogProntoHexBinding
 import com.study.zazatvremote.domain.model.IrKeySpec
 import com.study.zazatvremote.domain.model.IrProtocolType
@@ -34,8 +38,9 @@ class AddIrTvActivity : AppCompatActivity() {
     private lateinit var brandRepo: IrBrandRepository
     private lateinit var savedRepo: SavedRemoteRepository
     private lateinit var transmitter: IrHardwareTransmitter
-    private var brands: List<IrTvBrand> = emptyList()
+    private var selectedSummary: IrTvBrandSummary? = null
     private var currentSession: SmartMatchSession? = null
+    private val popularChipMap = LinkedHashMap<String, Chip>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,34 +50,37 @@ class AddIrTvActivity : AppCompatActivity() {
         brandRepo = IrBrandRepository(this)
         savedRepo = SavedRemoteRepository(this)
         transmitter = IrHardwareTransmitter(this)
-        brands = brandRepo.getBrands()
 
         binding.btnBack.setOnClickListener { finish() }
+        binding.tvIrDbStats.text =
+            "Kho offline: ${brandRepo.totalBrandCount} hãng TV • ${brandRepo.totalCodeSetCount} bộ mã thực tế"
 
-        val brandNames = brands.map { "${it.brandName} (${it.codeSets.size} bộ mã)" }
-        binding.spinnerBrand.adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_dropdown_item,
-            brandNames
-        )
-        binding.spinnerBrand.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val selected = brands.getOrNull(position) ?: return
-                currentSession = SmartMatchSession(selected)
-                binding.etRemoteName.setText("TV ${selected.brandName}")
-                renderSession()
-            }
+        setupPopularBrandChips()
+        binding.btnSelectBrand.setOnClickListener { showBrandPickerBottomSheet() }
 
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
+        // Mặc định chọn hãng đầu tiên (Samsung)
+        brandRepo.getBrandSummaries().firstOrNull()?.let { selectBrand(it) }
 
         binding.btnTestPower.setOnClickListener { testCandidateKey(TvKey.POWER) }
         binding.btnTestVolUp.setOnClickListener { testCandidateKey(TvKey.VOL_UP) }
+        binding.btnTestVolDown.setOnClickListener { testCandidateKey(TvKey.VOL_DOWN) }
         binding.btnTestMute.setOnClickListener { testCandidateKey(TvKey.MUTE) }
+
+        binding.btnPrevCodeSet.setOnClickListener {
+            val session = currentSession ?: return@setOnClickListener
+            if (!session.previousCandidate()) {
+                session.wrapToEnd()
+                ToastDisplayer.show(
+                    this,
+                    "Đang ở bộ mã đầu, chuyển sang bộ mã cuối (${session.totalCandidates})"
+                )
+            }
+            renderSession()
+        }
 
         binding.btnNextCodeSet.setOnClickListener {
             val session = currentSession ?: return@setOnClickListener
-            if (!session.markCurrentRejected()) {
+            if (!session.nextCandidate()) {
                 session.resetToStart()
                 ToastDisplayer.show(this, "Đã hết bộ mã của hãng này, quay lại bộ mã 1")
             }
@@ -90,12 +98,75 @@ class AddIrTvActivity : AppCompatActivity() {
         binding.btnOpenProntoHex.setOnClickListener { showProntoHexDialog() }
     }
 
+    private fun setupPopularBrandChips() {
+        val topBrands = brandRepo.getPopularBrands(limit = 12)
+        binding.chipGroupPopularBrands.removeAllViews()
+        popularChipMap.clear()
+        for (summary in topBrands) {
+            val chip = Chip(this).apply {
+                text = "${summary.brandName} (${summary.codeSetCount})"
+                isCheckable = true
+                setOnClickListener { selectBrand(summary) }
+            }
+            popularChipMap[summary.brandId] = chip
+            binding.chipGroupPopularBrands.addView(chip)
+        }
+    }
+
+    private fun selectBrand(summary: IrTvBrandSummary) {
+        val brandDetail = brandRepo.getBrandById(summary.brandId)
+        if (brandDetail == null || brandDetail.codeSets.isEmpty()) {
+            ToastDisplayer.show(this, "Không nạp được dữ liệu hãng ${summary.brandName}")
+            return
+        }
+        selectedSummary = summary
+        currentSession = SmartMatchSession(brandDetail)
+        binding.btnSelectBrand.text =
+            "${summary.brandName} (${summary.codeSetCount} bộ mã)  •  Chạm để tìm hãng khác"
+        binding.etRemoteName.setText("TV ${summary.brandName}")
+
+        popularChipMap.forEach { (id, chip) ->
+            chip.isChecked = (id == summary.brandId)
+        }
+        renderSession()
+    }
+
+    private fun showBrandPickerBottomSheet() {
+        val dialog = BottomSheetDialog(this)
+        val sheet = BottomSheetBrandPickerBinding.inflate(layoutInflater)
+        dialog.setContentView(sheet.root)
+
+        sheet.tvPickerStats.text =
+            "Tổng cộng ${brandRepo.totalBrandCount} hãng TV • ${brandRepo.totalCodeSetCount} bộ mã đã khử trùng lặp"
+
+        val adapter = IrBrandAdapter { chosen ->
+            dialog.dismiss()
+            selectBrand(chosen)
+        }
+        sheet.rvBrands.layoutManager = LinearLayoutManager(this)
+        sheet.rvBrands.adapter = adapter
+        adapter.submitList(brandRepo.getBrandSummaries())
+
+        sheet.etSearchBrand.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val filtered = brandRepo.searchBrands(s?.toString().orEmpty())
+                adapter.submitList(filtered)
+                sheet.tvNoBrandMatch.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+            }
+        })
+
+        dialog.show()
+    }
+
     private fun renderSession() {
         val session = currentSession ?: return
         val candidate = session.currentCandidate
         binding.tvCandidateHeader.text =
             "Bộ mã ${session.currentIndex + 1}/${session.totalCandidates}: ${candidate.label}"
-        binding.tvCandidateProtocol.text = "Giao thức: ${candidate.protocol.displayName}"
+        binding.tvCandidateProtocol.text =
+            "Giao thức: ${candidate.protocol.displayName} • Hỗ trợ ${candidate.keys.size}/26 phím"
     }
 
     private fun testCandidateKey(key: TvKey) {
