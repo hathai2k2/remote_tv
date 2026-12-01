@@ -1,18 +1,33 @@
 package com.study.zazatvremote.core.ir
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.ConsumerIrManager
 import com.study.zazatvremote.domain.model.TransportResult
 import kotlin.math.abs
 
+sealed class IrAvailabilityStatus(val isSupported: Boolean) {
+    data class Available(val carrierRanges: List<IntRange>) : IrAvailabilityStatus(true)
+    data object MissingHardware : IrAvailabilityStatus(false)
+    data object DriverUnavailable : IrAvailabilityStatus(false)
+}
+
 interface ConsumerIrGateway {
     val hasIrEmitter: Boolean
+    val hasSystemIrFeature: Boolean
+        get() = hasIrEmitter
     fun getCarrierRanges(): List<IntRange>
     fun transmit(carrierFrequency: Int, pattern: IntArray)
 }
 
 class AndroidConsumerIrGateway(context: Context) : ConsumerIrGateway {
-    private val manager = context.applicationContext.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager
+    private val appContext = context.applicationContext
+    private val manager = appContext.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager
+
+    override val hasSystemIrFeature: Boolean
+        get() = runCatching {
+            appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_CONSUMER_IR)
+        }.getOrDefault(false)
 
     override val hasIrEmitter: Boolean
         get() = runCatching { manager?.hasIrEmitter() == true }.getOrDefault(false)
@@ -33,26 +48,40 @@ class IrHardwareTransmitter(private val gateway: ConsumerIrGateway) {
     constructor(context: Context) : this(AndroidConsumerIrGateway(context))
 
     val hasHardwareIr: Boolean
-        get() = gateway.hasIrEmitter
+        get() = checkAvailability().isSupported
 
-    fun describeHardwareStatus(): String {
-        if (!gateway.hasIrEmitter) {
-            return "Không phát hiện mắt hồng ngoại (ConsumerIrManager.hasIrEmitter = false)"
+    fun checkAvailability(): IrAvailabilityStatus = when {
+        gateway.hasIrEmitter -> IrAvailabilityStatus.Available(gateway.getCarrierRanges())
+        gateway.hasSystemIrFeature -> IrAvailabilityStatus.DriverUnavailable
+        else -> IrAvailabilityStatus.MissingHardware
+    }
+
+    fun describeHardwareStatus(): String = when (val status = checkAvailability()) {
+        is IrAvailabilityStatus.Available -> {
+            val rangeText = if (status.carrierRanges.isEmpty()) {
+                "mặc định 38kHz"
+            } else {
+                status.carrierRanges.joinToString(", ") { "${it.first / 1000}–${it.last / 1000} kHz" }
+            }
+            "Đã sẵn sàng phát IR phần cứng ($rangeText)"
         }
-        val ranges = gateway.getCarrierRanges()
-        val rangeText = if (ranges.isEmpty()) {
-            "mặc định 38kHz"
-        } else {
-            ranges.joinToString(", ") { "${it.first / 1000}–${it.last / 1000} kHz" }
-        }
-        return "Đã sẵn sàng phát IR phần cứng ($rangeText)"
+        IrAvailabilityStatus.DriverUnavailable ->
+            "Có khai báo phần cứng IR nhưng driver chưa sẵn sàng (hasIrEmitter = false)"
+        IrAvailabilityStatus.MissingHardware ->
+            "Máy không có mắt hồng ngoại tích hợp (ConsumerIrManager)"
     }
 
     fun transmit(signal: IrSignal): TransportResult {
-        if (!gateway.hasIrEmitter) {
-            return TransportResult.HardwareUnavailable(
-                "Thiết bị này không có mắt hồng ngoại tích hợp (ConsumerIrManager)"
-            )
+        when (checkAvailability()) {
+            IrAvailabilityStatus.MissingHardware ->
+                return TransportResult.HardwareUnavailable(
+                    "Thiết bị này không có mắt hồng ngoại tích hợp (ConsumerIrManager)"
+                )
+            IrAvailabilityStatus.DriverUnavailable ->
+                return TransportResult.HardwareUnavailable(
+                    "Driver mắt hồng ngoại trên thiết bị hiện không phản hồi (hasIrEmitter = false)"
+                )
+            is IrAvailabilityStatus.Available -> Unit
         }
         val actualFreq = resolveSupportedFrequency(signal.frequencyHz, gateway.getCarrierRanges())
         return try {

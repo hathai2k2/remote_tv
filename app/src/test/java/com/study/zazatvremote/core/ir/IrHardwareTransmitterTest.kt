@@ -15,6 +15,7 @@ class IrHardwareTransmitterTest {
 
     private class FakeIrGateway(
         override val hasIrEmitter: Boolean,
+        override val hasSystemIrFeature: Boolean = hasIrEmitter,
         private val ranges: List<IntRange> = listOf(30000..60000)
     ) : ConsumerIrGateway {
         var lastFrequency: Int = 0
@@ -26,6 +27,28 @@ class IrHardwareTransmitterTest {
             lastFrequency = carrierFrequency
             lastPattern = pattern
         }
+    }
+
+    @Test
+    fun checkAvailability_distinguishesAvailableMissingAndDriverInactive() {
+        val missing = IrHardwareTransmitter(
+            FakeIrGateway(hasIrEmitter = false, hasSystemIrFeature = false)
+        ).checkAvailability()
+        assertTrue(missing is IrAvailabilityStatus.MissingHardware)
+        assertEquals(false, missing.isSupported)
+
+        val driverInactive = IrHardwareTransmitter(
+            FakeIrGateway(hasIrEmitter = false, hasSystemIrFeature = true)
+        ).checkAvailability()
+        assertTrue(driverInactive is IrAvailabilityStatus.DriverUnavailable)
+        assertEquals(false, driverInactive.isSupported)
+
+        // OEM device where ConsumerIrManager works even if FEATURE_CONSUMER_IR flag is omitted
+        val oemAvailable = IrHardwareTransmitter(
+            FakeIrGateway(hasIrEmitter = true, hasSystemIrFeature = false, ranges = listOf(38000..38000))
+        ).checkAvailability()
+        assertTrue(oemAvailable is IrAvailabilityStatus.Available)
+        assertEquals(true, oemAvailable.isSupported)
     }
 
     @Test

@@ -11,6 +11,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.study.zazatvremote.core.ir.IrHardwareTransmitter
 import com.study.zazatvremote.data.repository.SavedRemoteRepository
 import com.study.zazatvremote.databinding.ActivityMainBinding
+import com.study.zazatvremote.ui.common.IrToastPolicy
+import com.study.zazatvremote.ui.common.ToastDisplayer
 import com.study.zazatvremote.ui.ir.AddIrTvActivity
 import com.study.zazatvremote.ui.remote.RemoteControlActivity
 import com.study.zazatvremote.ui.wifi.AddWifiTvActivity
@@ -19,6 +21,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var repository: SavedRemoteRepository
+    private lateinit var irTransmitter: IrHardwareTransmitter
     private lateinit var adapter: SavedRemoteAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,6 +30,15 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         repository = SavedRemoteRepository(this)
+        irTransmitter = IrHardwareTransmitter(this)
+        ToastDisplayer.show(
+            this,
+            IrToastPolicy.startupMessage(
+                status = irTransmitter.checkAvailability(),
+                isFirstCreate = savedInstanceState == null
+            )
+        )
+
         adapter = SavedRemoteAdapter(
             onOpen = { remote ->
                 startActivity(RemoteControlActivity.createIntent(this, remote.id))
@@ -41,6 +53,10 @@ class MainActivity : AppCompatActivity() {
         binding.rvSavedRemotes.adapter = adapter
 
         binding.btnAddIrTv.setOnClickListener {
+            ToastDisplayer.show(
+                this,
+                IrToastPolicy.enterIrFlowMessage(irTransmitter.checkAvailability())
+            )
             startActivity(Intent(this, AddIrTvActivity::class.java))
         }
         binding.btnAddWifiTv.setOnClickListener {
@@ -55,8 +71,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshHardwareBanner() {
-        val irTx = IrHardwareTransmitter(this)
-        binding.tvIrHardwareStatus.text = "IR: ${irTx.describeHardwareStatus()}"
+        binding.tvIrHardwareStatus.text = "IR: ${irTransmitter.describeHardwareStatus()}"
 
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val active = cm?.activeNetwork

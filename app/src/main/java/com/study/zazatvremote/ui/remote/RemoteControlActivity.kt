@@ -3,7 +3,6 @@ package com.study.zazatvremote.ui.remote
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -18,7 +17,9 @@ import com.study.zazatvremote.domain.model.SavedTvRemote
 import com.study.zazatvremote.domain.model.TvKey
 import com.study.zazatvremote.domain.transport.TvTransport
 import com.study.zazatvremote.ui.common.HapticHelper
+import com.study.zazatvremote.ui.common.IrToastPolicy
 import com.study.zazatvremote.ui.common.NetworkHttpClient
+import com.study.zazatvremote.ui.common.ToastDisplayer
 import com.study.zazatvremote.ui.common.TransportLogFormatter
 import kotlinx.coroutines.launch
 
@@ -38,21 +39,25 @@ class RemoteControlActivity : AppCompatActivity() {
         val remoteId = intent.getStringExtra(EXTRA_REMOTE_ID).orEmpty()
         val remote = repository.getById(remoteId)
         if (remote == null) {
-            Toast.makeText(this, "Không tìm thấy dữ liệu điều khiển", Toast.LENGTH_SHORT).show()
+            ToastDisplayer.show(this, "Không tìm thấy dữ liệu điều khiển")
             finish()
             return
         }
         currentRemote = remote
-        setupHeaderAndTransport(remote)
+        setupHeaderAndTransport(remote, isFirstCreate = savedInstanceState == null)
         bindAllButtons()
     }
 
-    private fun setupHeaderAndTransport(remote: SavedTvRemote) {
+    private fun setupHeaderAndTransport(remote: SavedTvRemote, isFirstCreate: Boolean) {
         binding.tvRemoteTitle.text = remote.name
         if (remote.mode == RemoteMode.IR) {
             val proto = remote.irKeys.values.firstOrNull()?.protocol?.displayName ?: "IR"
             binding.tvRemoteConnectionMeta.text = "Hồng ngoại (IR) • ${remote.brand} • $proto"
-            transport = IrTvTransport(remote, IrHardwareTransmitter(this))
+            val irTx = IrHardwareTransmitter(this)
+            if (isFirstCreate) {
+                ToastDisplayer.show(this, IrToastPolicy.enterIrFlowMessage(irTx.checkAvailability()))
+            }
+            transport = IrTvTransport(remote, irTx)
         } else {
             val proto = remote.wifiProtocol?.displayName ?: "Wi-Fi"
             binding.tvRemoteConnectionMeta.text = "Wi-Fi LAN • ${remote.wifiHost}:${remote.wifiPort} • $proto"
@@ -131,6 +136,10 @@ class RemoteControlActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val result = activeTransport.sendKey(key)
             binding.tvDiagnosticBar.text = TransportLogFormatter.format(key, result)
+            ToastDisplayer.show(
+                this@RemoteControlActivity,
+                IrToastPolicy.transmitResultMessage(key, result)
+            )
         }
     }
 

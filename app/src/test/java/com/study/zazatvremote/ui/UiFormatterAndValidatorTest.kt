@@ -1,12 +1,16 @@
 package com.study.zazatvremote.ui
 
+import com.study.zazatvremote.core.ir.IrAvailabilityStatus
 import com.study.zazatvremote.domain.model.TransportResult
 import com.study.zazatvremote.domain.model.TvKey
 import com.study.zazatvremote.domain.model.WifiTvProtocol
+import com.study.zazatvremote.ui.common.IrToastPolicy
 import com.study.zazatvremote.ui.common.ManualWifiInputValidator
 import com.study.zazatvremote.ui.common.TransportLogFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -42,5 +46,45 @@ class UiFormatterAndValidatorTest {
         assertFalse(com.study.zazatvremote.ui.common.DialogSubmissionPolicy.shouldDismissOnPreview())
         assertFalse(com.study.zazatvremote.ui.common.DialogSubmissionPolicy.shouldDismissOnSave(Result.failure<Unit>(IllegalArgumentException("bad"))))
         assertTrue(com.study.zazatvremote.ui.common.DialogSubmissionPolicy.shouldDismissOnSave(Result.success(Unit)))
+    }
+
+    @Test
+    fun irToastPolicy_showsStartupToastOnlyOnFirstLaunch() {
+        val available = IrAvailabilityStatus.Available(listOf(38000..38000))
+        val missing = IrAvailabilityStatus.MissingHardware
+
+        assertNull(IrToastPolicy.startupMessage(available, isFirstCreate = false))
+        assertNull(IrToastPolicy.startupMessage(missing, isFirstCreate = false))
+
+        val availableMsg = IrToastPolicy.startupMessage(available, isFirstCreate = true)
+        val missingMsg = IrToastPolicy.startupMessage(missing, isFirstCreate = true)
+        assertNotNull(availableMsg)
+        assertNotNull(missingMsg)
+        assertFalse(availableMsg == missingMsg)
+    }
+
+    @Test
+    fun irToastPolicy_warnsOnMissingIrWithoutSpammingSupportedSuccess() {
+        val available = IrAvailabilityStatus.Available(listOf(38000..38000))
+        val missing = IrAvailabilityStatus.MissingHardware
+        val driverBroken = IrAvailabilityStatus.DriverUnavailable
+
+        assertNull(IrToastPolicy.enterIrFlowMessage(available))
+        assertNotNull(IrToastPolicy.enterIrFlowMessage(missing))
+        assertNotNull(IrToastPolicy.enterIrFlowMessage(driverBroken))
+
+        assertNull(
+            IrToastPolicy.transmitResultMessage(
+                TvKey.POWER,
+                TransportResult.Success("NEC 38kHz")
+            )
+        )
+        val errToast = IrToastPolicy.transmitResultMessage(
+            TvKey.VOL_UP,
+            TransportResult.HardwareUnavailable("Không có mắt hồng ngoại")
+        )
+        assertNotNull(errToast)
+        assertTrue(errToast!!.contains("Âm lượng +"))
+        assertTrue(errToast.contains("Không có mắt hồng ngoại"))
     }
 }

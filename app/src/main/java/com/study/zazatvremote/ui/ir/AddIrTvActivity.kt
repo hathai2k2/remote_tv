@@ -22,6 +22,8 @@ import com.study.zazatvremote.domain.model.SavedTvRemote
 import com.study.zazatvremote.domain.model.TvKey
 import com.study.zazatvremote.ui.common.DialogSubmissionPolicy
 import com.study.zazatvremote.ui.common.HapticHelper
+import com.study.zazatvremote.ui.common.IrToastPolicy
+import com.study.zazatvremote.ui.common.ToastDisplayer
 import com.study.zazatvremote.ui.common.TransportLogFormatter
 import com.study.zazatvremote.ui.remote.RemoteControlActivity
 import java.util.UUID
@@ -72,7 +74,7 @@ class AddIrTvActivity : AppCompatActivity() {
             val session = currentSession ?: return@setOnClickListener
             if (!session.markCurrentRejected()) {
                 session.resetToStart()
-                Toast.makeText(this, "Đã hết bộ mã của hãng này, quay lại bộ mã 1", Toast.LENGTH_SHORT).show()
+                ToastDisplayer.show(this, "Đã hết bộ mã của hãng này, quay lại bộ mã 1")
             }
             renderSession()
         }
@@ -101,6 +103,7 @@ class AddIrTvActivity : AppCompatActivity() {
         HapticHelper.tick(this)
         val res = session.transmitTestKey(key, transmitter)
         binding.tvIrTestLog.text = TransportLogFormatter.format(key, res)
+        ToastDisplayer.show(this, IrToastPolicy.transmitResultMessage(key, res))
     }
 
     private fun showProntoHexDialog() {
@@ -126,7 +129,7 @@ class AddIrTvActivity : AppCompatActivity() {
                     onFailure = { "Lỗi Pronto Hex: ${it.message}" }
                 )
                 binding.tvIrTestLog.text = msg
-                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                ToastDisplayer.show(this, msg)
                 if (DialogSubmissionPolicy.shouldDismissOnPreview()) {
                     dialog.dismiss()
                 }
@@ -136,7 +139,11 @@ class AddIrTvActivity : AppCompatActivity() {
                 val raw = dialogBinding.etProntoHexPower.text?.toString().orEmpty()
                 val decoded = ProntoHexDecoder.decode(raw)
                 if (!DialogSubmissionPolicy.shouldDismissOnSave(decoded)) {
-                    Toast.makeText(this, decoded.exceptionOrNull()?.message ?: "Mã lỗi", Toast.LENGTH_LONG).show()
+                    ToastDisplayer.show(
+                        this,
+                        decoded.exceptionOrNull()?.message ?: "Mã lỗi",
+                        Toast.LENGTH_LONG
+                    )
                     return@setOnClickListener
                 }
                 val customName = dialogBinding.etProntoName.text?.toString()?.trim()
