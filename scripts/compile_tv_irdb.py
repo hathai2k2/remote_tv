@@ -432,9 +432,9 @@ def key_spec_token(spec: Optional[dict]) -> Tuple:
         return ("NONE",)
     proto = spec.get("protocol", "")
     if proto == "RAW":
-        return ("RAW", spec.get("frequencyHz", 38000), tuple((spec.get("rawPattern") or [])[:12]))
+        return ("RAW", spec.get("frequencyHz", 38000), tuple(spec.get("rawPattern") or []))
     if proto == "PRONTO_HEX":
-        return ("PRONTO_HEX", (spec.get("prontoHex") or "")[:48])
+        return ("PRONTO_HEX", spec.get("prontoHex") or "")
     return (
         proto,
         spec.get("address", 0),
@@ -927,14 +927,18 @@ def compile_database(src_dir: Path) -> Tuple[int, int]:
         # - Tier 1: đại diện giàu phím nhất của từng họ sóng (POWER, VOL_UP) khác nhau để dò mù nhanh trúng nhất
         # - Tier 2: các biến thể đời máy/phím phụ (HOME, SOURCE, MENU, BACK...) cho phép chọn theo tên Model
         seen_pv = set()
+        seen_power = set()
         tier1: List[Tuple[str, Dict[str, dict], int]] = []
         tier2: List[Tuple[str, Dict[str, dict], int]] = []
         # Sắp theo (len(keys), weight) giảm dần trước khi chọn đại diện Tier 1
         unique_items.sort(key=lambda item: (len(item[1]), item[2]), reverse=True)
         for item in unique_items:
-            pv = power_vol_signature(item[1])
-            if pv not in seen_pv:
+            keys_map = item[1]
+            pv = power_vol_signature(keys_map)
+            pwr_tok = key_spec_token(keys_map.get("POWER"))
+            if pv not in seen_pv and ("VOL_UP" in keys_map or pwr_tok not in seen_power):
                 seen_pv.add(pv)
+                seen_power.add(pwr_tok)
                 tier1.append(item)
             else:
                 tier2.append(item)

@@ -54,12 +54,17 @@ class IrEncodersTest {
     @Test
     fun rc5Encoder_consecutiveCalls_flipsToggleBitAndStartsWithMark() {
         val encoder = Rc5Encoder()
-        val first = encoder.encode(address = 0, command = 12)
-        val second = encoder.encode(address = 0, command = 12)
+        val first = encoder.encode(address = 0, command = 0x10)
+        val second = encoder.encode(address = 0, command = 0x10)
         assertEquals(36000, first.frequencyHz)
+        assertEquals(889, first.patternMicros[0])
         assertTrue(first.patternMicros.all { it > 0 })
         assertTrue(first.patternMicros.size % 2 == 0)
         assertFalse(first.patternMicros.contentEquals(second.patternMicros))
+
+        // RC5X (command >= 64 -> s2 = 0) merges s1=1 trailing mark (889us) + s2=0 leading mark (889us) = 1778us
+        val rc5x = Rc5Encoder().encode(address = 0, command = 0x50)
+        assertEquals(1778, rc5x.patternMicros[0])
     }
 
     @Test
@@ -176,6 +181,8 @@ class IrEncodersTest {
 
         val nec42Ext = NecEncoder.encode42(address = 0x02A551F, command = 0x9966, extended = true)
         assertEquals(88, nec42Ext.patternMicros.size)
+        // Bit 41 is MSB (bit 15) of 0x9966 = 1 -> space at 2 + 41*2 + 1 = 85 is 1690us
+        assertEquals(1690, nec42Ext.patternMicros[85])
 
         // 16-bit NECext command (0x1234 -> high byte 0x12 != ~0x34)
         val ext16 = NecEncoder.encode(address = 0x04, command = 0x1234, subdevice = 0xAA)

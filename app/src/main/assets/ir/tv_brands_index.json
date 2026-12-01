@@ -8,7 +8,7 @@
       "qled",
       "samsung tv"
     ],
-    "codeSetCount": 68,
+    "codeSetCount": 71,
     "popularRank": 1
   },
   {
@@ -20,7 +20,7 @@
       "goldstar",
       "oled lg"
     ],
-    "codeSetCount": 45,
+    "codeSetCount": 46,
     "popularRank": 2
   },
   {
@@ -31,7 +31,7 @@
       "sony tv",
       "trinitron"
     ],
-    "codeSetCount": 65,
+    "codeSetCount": 68,
     "popularRank": 3
   },
   {
@@ -63,7 +63,7 @@
       "national",
       "panasonic tv"
     ],
-    "codeSetCount": 45,
+    "codeSetCount": 49,
     "popularRank": 6
   },
   {
@@ -85,7 +85,7 @@
       "coocaa tv",
       "skyworth coocaa"
     ],
-    "codeSetCount": 24,
+    "codeSetCount": 25,
     "popularRank": 8
   },
   {
@@ -95,7 +95,7 @@
       "philips tv",
       "ambilight"
     ],
-    "codeSetCount": 57,
+    "codeSetCount": 63,
     "popularRank": 9
   },
   {
@@ -105,7 +105,7 @@
       "aquos",
       "sharp tv"
     ],
-    "codeSetCount": 25,
+    "codeSetCount": 27,
     "popularRank": 10
   },
   {
@@ -115,7 +115,7 @@
       "regza",
       "toshiba tv"
     ],
-    "codeSetCount": 50,
+    "codeSetCount": 52,
     "popularRank": 11
   },
   {
@@ -125,7 +125,7 @@
       "skyworth tv",
       "chuchuang"
     ],
-    "codeSetCount": 28,
+    "codeSetCount": 30,
     "popularRank": 12
   },
   {
@@ -156,7 +156,7 @@
       "sanyo aqua",
       "haier aqua"
     ],
-    "codeSetCount": 26,
+    "codeSetCount": 27,
     "popularRank": 15
   },
   {
@@ -186,7 +186,7 @@
       "jvc tv",
       "victor"
     ],
-    "codeSetCount": 18,
+    "codeSetCount": 21,
     "popularRank": 18
   },
   {
@@ -195,7 +195,7 @@
     "aliases": [
       "hitachi tv"
     ],
-    "codeSetCount": 14,
+    "codeSetCount": 17,
     "popularRank": 19
   },
   {
@@ -204,7 +204,7 @@
     "aliases": [
       "sanyo tv"
     ],
-    "codeSetCount": 16,
+    "codeSetCount": 18,
     "popularRank": 20
   },
   {
@@ -224,6 +224,13 @@
   {
     "brandId": "abex",
     "brandName": "Abex",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "abs",
+    "brandName": "ABS",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -253,7 +260,7 @@
     "brandId": "acme",
     "brandName": "Acme",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 6,
     "popularRank": 999
   },
   {
@@ -267,12 +274,19 @@
     "brandId": "acoustic_solutions",
     "brandName": "Acoustic Solutions",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
     "brandId": "across",
     "brandName": "Across",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "adb",
+    "brandName": "ADB",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -295,7 +309,7 @@
     "brandId": "admiral",
     "brandName": "Admiral",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -344,7 +358,7 @@
     "brandId": "aiwa",
     "brandName": "Aiwa",
     "aliases": [],
-    "codeSetCount": 4,
+    "codeSetCount": 5,
     "popularRank": 999
   },
   {
@@ -352,6 +366,13 @@
     "brandName": "Akai",
     "aliases": [],
     "codeSetCount": 8,
+    "popularRank": 999
+  },
+  {
+    "brandId": "akira",
+    "brandName": "Akira",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -364,6 +385,13 @@
   {
     "brandId": "albatron",
     "brandName": "Albatron",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "allorgan",
+    "brandName": "Allorgan",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -397,6 +425,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "ammiral",
+    "brandName": "Ammiral",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "amoi",
     "brandName": "Amoi",
     "aliases": [],
@@ -421,12 +456,19 @@
     "brandId": "anam",
     "brandName": "Anam",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
     "brandId": "android",
     "brandName": "Android",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "animax",
+    "brandName": "Animax",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -442,7 +484,7 @@
     "brandId": "ansonic",
     "brandName": "Ansonic",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -450,6 +492,13 @@
     "brandName": "AOC",
     "aliases": [],
     "codeSetCount": 11,
+    "popularRank": 999
+  },
+  {
+    "brandId": "aol",
+    "brandName": "AOL",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -471,6 +520,13 @@
     "brandName": "Aristona",
     "aliases": [],
     "codeSetCount": 2,
+    "popularRank": 999
+  },
+  {
+    "brandId": "arthur_martin",
+    "brandName": "Arthur Martin",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -505,7 +561,7 @@
     "brandId": "asus",
     "brandName": "ASUS",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 5,
     "popularRank": 999
   },
   {
@@ -530,15 +586,29 @@
     "popularRank": 999
   },
   {
+    "brandId": "audiosonic",
+    "brandName": "Audiosonic",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "audiovox",
     "brandName": "Audiovox",
     "aliases": [],
-    "codeSetCount": 7,
+    "codeSetCount": 8,
     "popularRank": 999
   },
   {
     "brandId": "autumnwave",
     "brandName": "Autumnwave",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "avex",
+    "brandName": "Avex",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -575,7 +645,7 @@
     "brandId": "baird",
     "brandName": "Baird",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -589,7 +659,7 @@
     "brandId": "baosheng",
     "brandName": "Baosheng",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -610,12 +680,19 @@
     "brandId": "beijing",
     "brandName": "Beijing",
     "aliases": [],
-    "codeSetCount": 8,
+    "codeSetCount": 12,
     "popularRank": 999
   },
   {
     "brandId": "beko",
     "brandName": "Beko",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "bell_howell",
+    "brandName": "Bell & Howell",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -631,7 +708,14 @@
     "brandId": "benq",
     "brandName": "BenQ",
     "aliases": [],
-    "codeSetCount": 6,
+    "codeSetCount": 7,
+    "popularRank": 999
+  },
+  {
+    "brandId": "best",
+    "brandName": "Best",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -701,14 +785,14 @@
     "brandId": "bpl",
     "brandName": "BPL",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 4,
     "popularRank": 999
   },
   {
     "brandId": "brandt",
     "brandName": "Brandt",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -722,7 +806,7 @@
     "brandId": "bush",
     "brandName": "Bush",
     "aliases": [],
-    "codeSetCount": 6,
+    "codeSetCount": 7,
     "popularRank": 999
   },
   {
@@ -775,6 +859,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "capehart",
+    "brandName": "Capehart",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "captain",
     "brandName": "Captain",
     "aliases": [],
@@ -792,7 +883,7 @@
     "brandId": "casio",
     "brandName": "Casio",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -841,7 +932,7 @@
     "brandId": "changhong",
     "brandName": "Changhong",
     "aliases": [],
-    "codeSetCount": 10,
+    "codeSetCount": 12,
     "popularRank": 999
   },
   {
@@ -908,6 +999,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "cineral",
+    "brandName": "Cineral",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "citizen",
     "brandName": "CITIZEN",
     "aliases": [],
@@ -964,6 +1062,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "cosmic",
+    "brandName": "Cosmic",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "cph03x",
     "brandName": "Cph03X",
     "aliases": [],
@@ -981,7 +1086,14 @@
     "brandId": "crown",
     "brandName": "Crown",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 5,
+    "popularRank": 999
+  },
+  {
+    "brandId": "cttc",
+    "brandName": "Cttc",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -1006,6 +1118,27 @@
     "popularRank": 999
   },
   {
+    "brandId": "curtis_mathis",
+    "brandName": "Curtis Mathis",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "curtismathis",
+    "brandName": "CurtisMathis",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "cybercom",
+    "brandName": "Cybercom",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "cybermaxx",
     "brandName": "Cybermaxx",
     "aliases": [],
@@ -1023,19 +1156,26 @@
     "brandId": "daewoo",
     "brandName": "Daewoo",
     "aliases": [],
-    "codeSetCount": 5,
+    "codeSetCount": 10,
     "popularRank": 999
   },
   {
     "brandId": "dantax",
     "brandName": "Dantax",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
     "brandId": "dare",
     "brandName": "Dare",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "datsura",
+    "brandName": "Datsura",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -1058,7 +1198,7 @@
     "brandId": "decca",
     "brandName": "Decca",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1226,7 +1366,7 @@
     "brandId": "donghai",
     "brandName": "Donghai",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1289,14 +1429,14 @@
     "brandId": "durabrand",
     "brandName": "Durabrand",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 4,
     "popularRank": 999
   },
   {
     "brandId": "dwin",
     "brandName": "Dwin",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -1321,6 +1461,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "e_tech",
+    "brandName": "E Tech",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "ecco",
     "brandName": "Ecco",
     "aliases": [],
@@ -1337,6 +1484,13 @@
   {
     "brandId": "eiki",
     "brandName": "Eiki",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "electrohome",
+    "brandName": "Electrohome",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -1366,6 +1520,13 @@
     "brandId": "elenberg",
     "brandName": "Elenberg",
     "aliases": [],
+    "codeSetCount": 2,
+    "popularRank": 999
+  },
+  {
+    "brandId": "elite",
+    "brandName": "Elite",
+    "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
   },
@@ -1377,15 +1538,29 @@
     "popularRank": 999
   },
   {
+    "brandId": "elmak",
+    "brandName": "Elmak",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "emerson",
     "brandName": "Emerson",
     "aliases": [],
-    "codeSetCount": 7,
+    "codeSetCount": 8,
     "popularRank": 999
   },
   {
     "brandId": "enseo",
     "brandName": "Enseo",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "entone",
+    "brandName": "Entone",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -1457,7 +1632,7 @@
     "brandId": "evotel",
     "brandName": "Evotel",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1499,7 +1674,7 @@
     "brandId": "ferguson",
     "brandName": "Ferguson",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1531,6 +1706,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "formenti",
+    "brandName": "Formenti",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "fortec",
     "brandName": "Fortec",
     "aliases": [],
@@ -1547,6 +1729,13 @@
   {
     "brandId": "freecom",
     "brandName": "Freecom",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "freedomland",
+    "brandName": "Freedomland",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -1573,10 +1762,24 @@
     "popularRank": 999
   },
   {
+    "brandId": "fujitsu",
+    "brandName": "Fujitsu",
+    "aliases": [],
+    "codeSetCount": 3,
+    "popularRank": 999
+  },
+  {
+    "brandId": "fujitsu_siemens",
+    "brandName": "Fujitsu Siemens",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "fuli",
     "brandName": "Fuli",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1622,17 +1825,31 @@
     "popularRank": 999
   },
   {
+    "brandId": "galaxis",
+    "brandName": "Galaxis",
+    "aliases": [],
+    "codeSetCount": 2,
+    "popularRank": 999
+  },
+  {
+    "brandId": "ganxin",
+    "brandName": "Ganxin",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "gaominshi",
     "brandName": "Gaominshi",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 4,
     "popularRank": 999
   },
   {
     "brandId": "gateway",
     "brandName": "Gateway",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1646,7 +1863,7 @@
     "brandId": "ge",
     "brandName": "GE",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 6,
     "popularRank": 999
   },
   {
@@ -1659,6 +1876,13 @@
   {
     "brandId": "general_electric",
     "brandName": "General Electric",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "general_instrument",
+    "brandName": "General Instrument",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -1702,7 +1926,7 @@
     "brandId": "gintai",
     "brandName": "Gintai",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1737,7 +1961,7 @@
     "brandId": "goldstar",
     "brandName": "GoldStar",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 5,
     "popularRank": 999
   },
   {
@@ -1758,14 +1982,14 @@
     "brandId": "govideo",
     "brandName": "GOVIDEO",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
     "brandId": "gpx",
     "brandName": "GPX",
     "aliases": [],
-    "codeSetCount": 6,
+    "codeSetCount": 7,
     "popularRank": 999
   },
   {
@@ -1800,7 +2024,7 @@
     "brandId": "grundig",
     "brandName": "Grundig",
     "aliases": [],
-    "codeSetCount": 12,
+    "codeSetCount": 17,
     "popularRank": 999
   },
   {
@@ -1835,14 +2059,14 @@
     "brandId": "haier",
     "brandName": "Haier",
     "aliases": [],
-    "codeSetCount": 10,
+    "codeSetCount": 11,
     "popularRank": 999
   },
   {
     "brandId": "haiyan",
     "brandName": "Haiyan",
     "aliases": [],
-    "codeSetCount": 4,
+    "codeSetCount": 6,
     "popularRank": 999
   },
   {
@@ -1850,6 +2074,13 @@
     "brandName": "Hannspree",
     "aliases": [],
     "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "hanseatic",
+    "brandName": "Hanseatic",
+    "aliases": [],
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1933,7 +2164,7 @@
     "brandId": "hp",
     "brandName": "HP",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1948,6 +2179,13 @@
     "brandName": "HPP",
     "aliases": [],
     "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "hq",
+    "brandName": "HQ",
+    "aliases": [],
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -1968,7 +2206,7 @@
     "brandId": "huanghe",
     "brandName": "Huanghe",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 4,
     "popularRank": 999
   },
   {
@@ -1986,10 +2224,17 @@
     "popularRank": 999
   },
   {
+    "brandId": "huaqiang",
+    "brandName": "Huaqiang",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "huaxia",
     "brandName": "Huaxia",
     "aliases": [],
-    "codeSetCount": 11,
+    "codeSetCount": 12,
     "popularRank": 999
   },
   {
@@ -2014,10 +2259,24 @@
     "popularRank": 999
   },
   {
+    "brandId": "ijoy",
+    "brandName": "iJoy",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "ikon",
+    "brandName": "Ikon",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "ilo",
     "brandName": "ILO",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 4,
     "popularRank": 999
   },
   {
@@ -2035,6 +2294,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "indesit",
+    "brandName": "Indesit",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "infinity",
     "brandName": "Infinity",
     "aliases": [],
@@ -2045,7 +2311,7 @@
     "brandId": "infocus",
     "brandName": "Infocus",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -2066,7 +2332,7 @@
     "brandId": "innovation",
     "brandName": "Innovation",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 4,
     "popularRank": 999
   },
   {
@@ -2126,6 +2392,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "irradio",
+    "brandName": "Irradio",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "irt",
     "brandName": "IRT",
     "aliases": [],
@@ -2143,12 +2416,19 @@
     "brandId": "itt",
     "brandName": "ITT",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 11,
     "popularRank": 999
   },
   {
     "brandId": "iview",
     "brandName": "iView",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "jean",
+    "brandName": "Jean",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -2165,6 +2445,13 @@
     "brandName": "Jensen",
     "aliases": [],
     "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "jerrold",
+    "brandName": "Jerrold",
+    "aliases": [],
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -2231,6 +2518,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "kang_li",
+    "brandName": "Kang li",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "kanghua",
     "brandName": "Kanghua",
     "aliases": [],
@@ -2248,14 +2542,14 @@
     "brandId": "kangtaike",
     "brandName": "Kangtaike",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
     "brandId": "kangyi",
     "brandName": "Kangyi",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -2322,6 +2616,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "kenmark",
+    "brandName": "Kenmark",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "kennex",
     "brandName": "Kennex",
     "aliases": [],
@@ -2338,6 +2639,13 @@
   {
     "brandId": "kll",
     "brandName": "KLL",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "kmc",
+    "brandName": "KMC",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -2360,14 +2668,21 @@
     "brandId": "kolin",
     "brandName": "Kolin",
     "aliases": [],
-    "codeSetCount": 4,
+    "codeSetCount": 5,
+    "popularRank": 999
+  },
+  {
+    "brandId": "kongque",
+    "brandName": "Kongque",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
     "brandId": "konka",
     "brandName": "Konka",
     "aliases": [],
-    "codeSetCount": 12,
+    "codeSetCount": 15,
     "popularRank": 999
   },
   {
@@ -2406,6 +2721,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "l_s",
+    "brandName": "L+S",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "lanxing",
     "brandName": "Lanxing",
     "aliases": [],
@@ -2423,7 +2745,7 @@
     "brandId": "legend",
     "brandName": "Legend",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -2476,6 +2798,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "life_view",
+    "brandName": "Life View",
+    "aliases": [],
+    "codeSetCount": 2,
+    "popularRank": 999
+  },
+  {
     "brandId": "lifemaxx",
     "brandName": "Lifemaxx",
     "aliases": [],
@@ -2500,7 +2829,14 @@
     "brandId": "linsar",
     "brandName": "Linsar",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
+    "popularRank": 999
+  },
+  {
+    "brandId": "lloyd",
+    "brandName": "Lloyd",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -2556,7 +2892,7 @@
     "brandId": "m_electronic",
     "brandName": "M Electronic",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -2591,7 +2927,7 @@
     "brandId": "maidilong",
     "brandName": "Maidilong",
     "aliases": [],
-    "codeSetCount": 8,
+    "codeSetCount": 11,
     "popularRank": 999
   },
   {
@@ -2626,7 +2962,7 @@
     "brandId": "marantz",
     "brandName": "Marantz",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -2640,7 +2976,7 @@
     "brandId": "matsui",
     "brandName": "Matsui",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 4,
     "popularRank": 999
   },
   {
@@ -2665,6 +3001,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "mceusb",
+    "brandName": "Mceusb",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "mecer",
     "brandName": "Mecer",
     "aliases": [],
@@ -2675,12 +3018,19 @@
     "brandId": "medion",
     "brandName": "Medion",
     "aliases": [],
-    "codeSetCount": 8,
+    "codeSetCount": 9,
     "popularRank": 999
   },
   {
     "brandId": "megapower",
     "brandName": "Megapower",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "megatron",
+    "brandName": "Megatron",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -2696,14 +3046,21 @@
     "brandId": "melody",
     "brandName": "Melody",
     "aliases": [],
-    "codeSetCount": 8,
+    "codeSetCount": 9,
     "popularRank": 999
   },
   {
     "brandId": "memorex",
     "brandName": "Memorex",
     "aliases": [],
-    "codeSetCount": 4,
+    "codeSetCount": 5,
+    "popularRank": 999
+  },
+  {
+    "brandId": "meng_mei",
+    "brandName": "Meng mei",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -2738,7 +3095,7 @@
     "brandId": "micromax",
     "brandName": "Micromax",
     "aliases": [],
-    "codeSetCount": 11,
+    "codeSetCount": 12,
     "popularRank": 999
   },
   {
@@ -2787,21 +3144,21 @@
     "brandId": "mitsubishi",
     "brandName": "Mitsubishi",
     "aliases": [],
-    "codeSetCount": 6,
+    "codeSetCount": 9,
     "popularRank": 999
   },
   {
     "brandId": "mitsubushi",
     "brandName": "Mitsubushi",
     "aliases": [],
-    "codeSetCount": 4,
+    "codeSetCount": 6,
     "popularRank": 999
   },
   {
     "brandId": "mivar",
     "brandName": "Mivar",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -2836,7 +3193,7 @@
     "brandId": "mudan",
     "brandName": "Mudan",
     "aliases": [],
-    "codeSetCount": 4,
+    "codeSetCount": 5,
     "popularRank": 999
   },
   {
@@ -2857,12 +3214,19 @@
     "brandId": "nad",
     "brandName": "NAD",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
     "brandId": "nagra",
     "brandName": "Nagra",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "nakamichi",
+    "brandName": "Nakamichi",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -2892,7 +3256,7 @@
     "brandId": "nec",
     "brandName": "NEC",
     "aliases": [],
-    "codeSetCount": 8,
+    "codeSetCount": 9,
     "popularRank": 999
   },
   {
@@ -2919,6 +3283,13 @@
   {
     "brandId": "nevir",
     "brandName": "Nevir",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "new_star",
+    "brandName": "New Star",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -2969,14 +3340,14 @@
     "brandId": "noblex",
     "brandName": "Noblex",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
     "brandId": "nokia",
     "brandName": "Nokia",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 5,
     "popularRank": 999
   },
   {
@@ -2997,7 +3368,7 @@
     "brandId": "nordmende",
     "brandName": "Nordmende",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -3095,21 +3466,21 @@
     "brandId": "one_for_all",
     "brandName": "One For All",
     "aliases": [],
-    "codeSetCount": 7,
+    "codeSetCount": 12,
     "popularRank": 999
   },
   {
     "brandId": "onida",
     "brandName": "ONIDA",
     "aliases": [],
-    "codeSetCount": 8,
+    "codeSetCount": 10,
     "popularRank": 999
   },
   {
     "brandId": "onkyo",
     "brandName": "Onkyo",
     "aliases": [],
-    "codeSetCount": 4,
+    "codeSetCount": 5,
     "popularRank": 999
   },
   {
@@ -3141,10 +3512,24 @@
     "popularRank": 999
   },
   {
+    "brandId": "otto_versand",
+    "brandName": "Otto Versand",
+    "aliases": [],
+    "codeSetCount": 2,
+    "popularRank": 999
+  },
+  {
+    "brandId": "ouka",
+    "brandName": "Ouka",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "oulian",
     "brandName": "Oulian",
     "aliases": [],
-    "codeSetCount": 5,
+    "codeSetCount": 6,
     "popularRank": 999
   },
   {
@@ -3157,6 +3542,13 @@
   {
     "brandId": "palsonic",
     "brandName": "Palsonic",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "panavox",
+    "brandName": "Panavox",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -3200,7 +3592,7 @@
     "brandId": "philco",
     "brandName": "Philco",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -3214,14 +3606,14 @@
     "brandId": "pinnacle_systems",
     "brandName": "Pinnacle Systems",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
     "brandId": "pioneer",
     "brandName": "Pioneer",
     "aliases": [],
-    "codeSetCount": 9,
+    "codeSetCount": 11,
     "popularRank": 999
   },
   {
@@ -3256,6 +3648,13 @@
     "brandId": "polaroid",
     "brandName": "Polaroid",
     "aliases": [],
+    "codeSetCount": 2,
+    "popularRank": 999
+  },
+  {
+    "brandId": "polytron",
+    "brandName": "Polytron",
+    "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
   },
@@ -3264,6 +3663,13 @@
     "brandName": "Porland",
     "aliases": [],
     "codeSetCount": 3,
+    "popularRank": 999
+  },
+  {
+    "brandId": "portland",
+    "brandName": "Portland",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -3291,7 +3697,7 @@
     "brandId": "prima",
     "brandName": "Prima",
     "aliases": [],
-    "codeSetCount": 11,
+    "codeSetCount": 12,
     "popularRank": 999
   },
   {
@@ -3333,6 +3739,13 @@
     "brandId": "proton",
     "brandName": "Proton",
     "aliases": [],
+    "codeSetCount": 3,
+    "popularRank": 999
+  },
+  {
+    "brandId": "protron",
+    "brandName": "Protron",
+    "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
   },
@@ -3351,6 +3764,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "q_sonic",
+    "brandName": "Q Sonic",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "quasar",
     "brandName": "Quasar",
     "aliases": [],
@@ -3361,7 +3781,7 @@
     "brandId": "quelle",
     "brandName": "Quelle",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 4,
     "popularRank": 999
   },
   {
@@ -3372,8 +3792,22 @@
     "popularRank": 999
   },
   {
+    "brandId": "radioette",
+    "brandName": "Radioette",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "radioshack",
     "brandName": "RadioShack",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "rank",
+    "brandName": "Rank",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -3382,7 +3816,7 @@
     "brandId": "rca",
     "brandName": "RCA",
     "aliases": [],
-    "codeSetCount": 21,
+    "codeSetCount": 28,
     "popularRank": 999
   },
   {
@@ -3395,6 +3829,13 @@
   {
     "brandId": "reconnect",
     "brandName": "Reconnect",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "recor",
+    "brandName": "Recor",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -3456,6 +3897,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "rlabs",
+    "brandName": "Rlabs",
+    "aliases": [],
+    "codeSetCount": 2,
+    "popularRank": 999
+  },
+  {
     "brandId": "roctec",
     "brandName": "Roctec",
     "aliases": [],
@@ -3494,7 +3942,21 @@
     "brandId": "runco",
     "brandName": "Runco",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
+    "popularRank": 999
+  },
+  {
+    "brandId": "saba",
+    "brandName": "Saba",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "sabre",
+    "brandName": "Sabre",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -3512,6 +3974,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "sakai_sio",
+    "brandName": "SAKAI SIO",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "samos",
     "brandName": "SAMOS",
     "aliases": [],
@@ -3522,7 +3991,7 @@
     "brandId": "sampo",
     "brandName": "Sampo",
     "aliases": [],
-    "codeSetCount": 3,
+    "codeSetCount": 5,
     "popularRank": 999
   },
   {
@@ -3549,6 +4018,13 @@
   {
     "brandId": "sanjian",
     "brandName": "Sanjian",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "sanken",
+    "brandName": "Sanken",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -3599,7 +4075,7 @@
     "brandId": "schneider",
     "brandName": "Schneider",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 6,
     "popularRank": 999
   },
   {
@@ -3614,6 +4090,20 @@
     "brandName": "Sears",
     "aliases": [],
     "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "sei",
+    "brandName": "SEI",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "seleco",
+    "brandName": "Seleco",
+    "aliases": [],
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -3648,7 +4138,7 @@
     "brandId": "shanghai",
     "brandName": "Shanghai",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -3668,6 +4158,13 @@
   {
     "brandId": "sharpsat",
     "brandName": "Sharpsat",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "sheng_li",
+    "brandName": "Sheng li",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -3701,10 +4198,17 @@
     "popularRank": 999
   },
   {
+    "brandId": "shuttle",
+    "brandName": "Shuttle",
+    "aliases": [],
+    "codeSetCount": 2,
+    "popularRank": 999
+  },
+  {
     "brandId": "siemens",
     "brandName": "Siemens",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -3717,6 +4221,13 @@
   {
     "brandId": "sigmac",
     "brandName": "Sigmac",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "signature",
+    "brandName": "Signature",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -3739,7 +4250,7 @@
     "brandId": "silvercrest",
     "brandName": "Silvercrest",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -3771,10 +4282,17 @@
     "popularRank": 999
   },
   {
+    "brandId": "sky",
+    "brandName": "SKY",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "skymaster",
     "brandName": "Skymaster",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 4,
     "popularRank": 999
   },
   {
@@ -3816,7 +4334,7 @@
     "brandId": "soyo",
     "brandName": "Soyo",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -3852,6 +4370,13 @@
     "brandName": "Strong",
     "aliases": [],
     "codeSetCount": 4,
+    "popularRank": 999
+  },
+  {
+    "brandId": "sumo",
+    "brandName": "Sumo",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -3897,6 +4422,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "supratech",
+    "brandName": "Supratech",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "supre_macy",
     "brandName": "Supre Macy",
     "aliases": [],
@@ -3935,14 +4467,14 @@
     "brandId": "symphonic",
     "brandName": "Symphonic",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
     "brandId": "synco",
     "brandName": "Synco",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -4012,21 +4544,21 @@
     "brandId": "tatung",
     "brandName": "Tatung",
     "aliases": [],
-    "codeSetCount": 7,
+    "codeSetCount": 8,
     "popularRank": 999
   },
   {
     "brandId": "tcm",
     "brandName": "TCM",
     "aliases": [],
-    "codeSetCount": 5,
+    "codeSetCount": 6,
     "popularRank": 999
   },
   {
     "brandId": "teac",
     "brandName": "Teac",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -4047,7 +4579,7 @@
     "brandId": "teco",
     "brandName": "TECO",
     "aliases": [],
-    "codeSetCount": 7,
+    "codeSetCount": 10,
     "popularRank": 999
   },
   {
@@ -4061,7 +4593,14 @@
     "brandId": "telefunken",
     "brandName": "Telefunken",
     "aliases": [],
-    "codeSetCount": 6,
+    "codeSetCount": 12,
+    "popularRank": 999
+  },
+  {
+    "brandId": "teleton",
+    "brandName": "Teleton",
+    "aliases": [],
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -4082,7 +4621,7 @@
     "brandId": "tevion",
     "brandName": "Tevion",
     "aliases": [],
-    "codeSetCount": 8,
+    "codeSetCount": 11,
     "popularRank": 999
   },
   {
@@ -4096,7 +4635,14 @@
     "brandId": "thomson",
     "brandName": "Thomson",
     "aliases": [],
-    "codeSetCount": 8,
+    "codeSetCount": 27,
+    "popularRank": 999
+  },
+  {
+    "brandId": "thorn",
+    "brandName": "Thorn",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -4135,6 +4681,20 @@
     "popularRank": 999
   },
   {
+    "brandId": "tokai",
+    "brandName": "Tokai",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "tokyo",
+    "brandName": "Tokyo",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "tongguang",
     "brandName": "Tongguang",
     "aliases": [],
@@ -4156,8 +4716,22 @@
     "popularRank": 999
   },
   {
+    "brandId": "topseed",
+    "brandName": "Topseed",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "total_control",
     "brandName": "Total Control",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "trice",
+    "brandName": "Trice",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -4180,14 +4754,14 @@
     "brandId": "trust",
     "brandName": "Trust",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
     "brandId": "trutech",
     "brandName": "Trutech",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -4221,6 +4795,13 @@
   {
     "brandId": "u_men",
     "brandName": "U Men",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "uher",
+    "brandName": "Uher",
     "aliases": [],
     "codeSetCount": 1,
     "popularRank": 999
@@ -4275,6 +4856,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "vestel",
+    "brandName": "Vestel",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "viano",
     "brandName": "Viano",
     "aliases": [],
@@ -4289,6 +4877,13 @@
     "popularRank": 999
   },
   {
+    "brandId": "vidikron",
+    "brandName": "Vidikron",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "viewpia",
     "brandName": "Viewpia",
     "aliases": [],
@@ -4299,7 +4894,7 @@
     "brandId": "viewsonic",
     "brandName": "Viewsonic",
     "aliases": [],
-    "codeSetCount": 12,
+    "codeSetCount": 14,
     "popularRank": 999
   },
   {
@@ -4369,7 +4964,7 @@
     "brandId": "vivitek",
     "brandName": "Vivitek",
     "aliases": [],
-    "codeSetCount": 2,
+    "codeSetCount": 3,
     "popularRank": 999
   },
   {
@@ -4432,7 +5027,14 @@
     "brandId": "westinghouse",
     "brandName": "Westinghouse",
     "aliases": [],
-    "codeSetCount": 10,
+    "codeSetCount": 12,
+    "popularRank": 999
+  },
+  {
+    "brandId": "westwood",
+    "brandName": "Westwood",
+    "aliases": [],
+    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -4471,6 +5073,20 @@
     "popularRank": 999
   },
   {
+    "brandId": "xenius",
+    "brandName": "Xenius",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
+    "brandId": "xfinity",
+    "brandName": "Xfinity",
+    "aliases": [],
+    "codeSetCount": 1,
+    "popularRank": 999
+  },
+  {
     "brandId": "xgimi",
     "brandName": "XGIMI",
     "aliases": [],
@@ -4495,7 +5111,7 @@
     "brandId": "xingfu",
     "brandName": "Xingfu",
     "aliases": [],
-    "codeSetCount": 1,
+    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -4558,7 +5174,7 @@
     "brandId": "zenith",
     "brandName": "Zenith",
     "aliases": [],
-    "codeSetCount": 8,
+    "codeSetCount": 11,
     "popularRank": 999
   },
   {

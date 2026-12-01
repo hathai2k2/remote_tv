@@ -38,24 +38,53 @@ class SmartMatchSessionTest {
     fun shardedIrDatabase_containsOver200BrandsOver1500CodeSetsAndDeepMajorBrands() {
         val repo = createAssetRepo()
         val summaries = repo.getBrandSummaries()
-        assertTrue("Expected >= 200 brands, got ${repo.totalBrandCount}", repo.totalBrandCount >= 200)
-        assertTrue("Expected >= 1500 codeSets, got ${repo.totalCodeSetCount}", repo.totalCodeSetCount >= 1500)
+        assertTrue("Expected >= 700 brands, got ${repo.totalBrandCount}", repo.totalBrandCount >= 700)
+        assertTrue("Expected >= 2100 codeSets, got ${repo.totalCodeSetCount}", repo.totalCodeSetCount >= 2100)
         assertEquals(summaries.size, repo.totalBrandCount)
 
-        assertTrue(repo.getBrandById("samsung")!!.codeSets.size >= 40)
-        assertTrue(repo.getBrandById("sony")!!.codeSets.size >= 40)
-        assertTrue(repo.getBrandById("lg")!!.codeSets.size >= 30)
-        assertTrue(repo.getBrandById("panasonic")!!.codeSets.size >= 30)
-        assertTrue(repo.getBrandById("philips")!!.codeSets.size >= 40)
+        val samsung = repo.getBrandById("samsung")!!
+        val sony = repo.getBrandById("sony")!!
+        val lg = repo.getBrandById("lg")!!
+        val panasonic = repo.getBrandById("panasonic")!!
+        val philips = repo.getBrandById("philips")!!
 
-        // Verify Tier-1 ordering: first 3 Samsung candidates must have distinct (POWER, VOL_UP) specs
-        val samsungTop3 = repo.getBrandById("samsung")!!.codeSets.take(3)
-        val pvSigs = samsungTop3.map { cs ->
-            val p = cs.keys[TvKey.POWER]
-            val v = cs.keys[TvKey.VOL_UP]
-            listOf(p?.protocol, p?.address, p?.subdevice, p?.command, v?.command, p?.rawPattern?.take(6))
-        }.toSet()
-        assertEquals("First 3 Samsung sets must have distinct Power/Vol waveforms", 3, pvSigs.size)
+        assertTrue(samsung.codeSets.size >= 40)
+        assertTrue(sony.codeSets.size >= 40)
+        assertTrue(lg.codeSets.size >= 30)
+        assertTrue(panasonic.codeSets.size >= 30)
+        assertTrue(philips.codeSets.size >= 40)
+
+        // Verify Tier-1 ordering on both Samsung and LG: first 3 candidates must have distinct (POWER, VOL_UP) waveforms,
+        // and no early Tier-1 set without VOL_UP may duplicate index 0's POWER waveform ahead of full 26-key sets
+        for (majorBrand in listOf(samsung, lg)) {
+            val top3 = majorBrand.codeSets.take(3)
+            val pvSigs = top3.map { cs ->
+                val p = cs.keys[TvKey.POWER]
+                val v = cs.keys[TvKey.VOL_UP]
+                listOf(p?.protocol, p?.address, p?.subdevice, p?.command, v?.command, p?.rawPattern, p?.prontoHex)
+            }.toSet()
+            assertEquals("First 3 ${majorBrand.brandName} sets must have distinct Power/Vol waveforms", 3, pvSigs.size)
+
+            val firstFullTier2Idx = majorBrand.codeSets.indexOfFirst { it.keys.size == 26 && it != majorBrand.codeSets.first() }
+            if (firstFullTier2Idx > 1) {
+                val p0 = majorBrand.codeSets.first().keys[TvKey.POWER]
+                val beforeTier2 = majorBrand.codeSets.subList(1, firstFullTier2Idx)
+                assertTrue(
+                    "No VOL_UP-less subset duplicating p0 POWER should precede 26-key sets in ${majorBrand.brandName}",
+                    beforeTier2.none { TvKey.VOL_UP !in it.keys && it.keys[TvKey.POWER] == p0 }
+                )
+            }
+        }
+
+        // Verify RC5X extended commands (command >= 64 -> s2 = 0) exist in compiled database
+        val hasRc5x = philips.codeSets.any { cs ->
+            cs.keys.values.any { it.protocol == IrProtocolType.RC5 && it.command >= 64 }
+        } || summaries.any { s ->
+            repo.getBrandById(s.brandId)!!.codeSets.any { cs ->
+                cs.keys.values.any { it.protocol == IrProtocolType.RC5 && it.command >= 64 }
+            }
+        }
+        assertTrue("Expected RC5X (command >= 64) keys in compiled database", hasRc5x)
 
         val expectedPopular = listOf(
             "Samsung", "LG", "Sony", "Panasonic", "TCL",
