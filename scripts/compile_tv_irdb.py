@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_IR_DIR = REPO_ROOT / "app" / "src" / "main" / "assets" / "ir"
 BRANDS_OUT_DIR = ASSETS_IR_DIR / "brands"
 INDEX_OUT_FILE = ASSETS_IR_DIR / "tv_brands_index.json"
-LEGACY_JSON_FILE = REPO_ROOT / "app" / "src" / "main" / "assets" / "ir_tv_brands.json"
+BASELINE_JSON_FILE = REPO_ROOT / "scripts" / "baseline_tv_codesets.json"
 
 DEFAULT_SCRATCH_SRC = Path(
     "/home/thai/.gemini/antigravity-cli/brain/137060f6-f726-4b46-9fc9-d2d11144ccaf/scratch/irdb_src"
@@ -122,31 +122,58 @@ EXCLUDED_BRAND_SLUGS = {
     "2wire",
     "3com",
     "adaptec",
-    " Creative",
+    "arcam",
+    "atlanta_dth",
+    "avermedia",
+    "azbox",
+    "bose",
+    "canalsat",
+    "compro",
     "creative",
+    "directv",
+    "dish_network",
+    "dream_multimedia",
+    "echostar",
+    "fetch",
+    "free",
+    "humax",
+    "leadtek",
     "logitech",
     "microsoft",
     "apple",
-    "nvidia",
-    "roku",
-    "humax",
     "motorola",
+    "nvidia",
     "pace",
+    "panasat",
+    "pansat",
+    "pctv",
+    "roku",
     "scientific_atlanta",
+    "starhub",
+    "starsat",
+    "streamzap",
     "technisat",
+    "technotrend",
+    "telekom",
+    "telenet",
+    "terratec",
+    "time_warner_cable",
     "tivo",
-    "dream_multimedia",
-    "directv",
-    "dish_network",
-    "echostar",
+    "topfield",
+    "twinhan",
+    "viewsat",
+    "wbox",
+    "yamaha",
+    "yes",
 }
 
 NON_TV_MODEL_REGEX = re.compile(
-    r"(?:^|[\s_.-])(dvd|vcr|cdplayer|bluray|blu-ray|amp|amplifier|receiver|tuner|sat|dvb|stb|cable|aircon|fan|projector|camcorder|camera|tape|deck|laserdisc|soundbar|hifi|stereo|xbox|playstation)(?:$|[\s_.-])",
+    r"(dvd|vcr|cdplayer|bluray|blu-ray|amplifier|receiver|digibox|freebox|settop|aircon|projector|camcorder|soundbar|xbox|playstation|mibox|mi[\s_-]*box)"
+    r"|(?:^|[\s_.-])(amp|tuner|sat|dvb|stb|cable|fan|camera|tape|deck|laserdisc|hifi|stereo|mce)(?:$|[\s_.-])",
     re.IGNORECASE,
 )
 
-MAX_CODESETS_PER_BRAND = 28
+MAX_CODESETS_PER_BRAND = 35
 
 
 def slugify_brand(raw: str) -> Tuple[str, str]:
@@ -293,12 +320,26 @@ def map_decodeir_entry(proto: str, device: int, subdevice: int, obc: int) -> Opt
     return None
 
 
+def rev_bits(val: int, width: int) -> int:
+    out = 0
+    for i in range(width):
+        if (val >> i) & 1:
+            out |= 1 << (width - 1 - i)
+    return out
+
+
 def map_flipper_signal(sig: dict) -> Optional[dict]:
     stype = sig.get("type", "").strip().lower()
     if stype == "raw":
         freq = int(sig.get("frequency", "38000") or "38000")
-        nums = [int(x) for x in sig.get("data", "").split() if x.isdigit() and int(x) > 0]
-        if len(nums) < 6 or len(nums) > 260:
+        tokens = sig.get("data", "").split()
+        if not tokens:
+            return None
+        try:
+            nums = [int(x) for x in tokens]
+        except ValueError:
+            return None
+        if any(v <= 0 for v in nums) or len(nums) < 6 or len(nums) > 260:
             return None
         if len(nums) % 2 == 1:
             nums.append(40000)
@@ -321,7 +362,10 @@ def map_flipper_signal(sig: dict) -> Optional[dict]:
 
     if proto == "NEC":
         return {"protocol": "NEC", "address": b0, "command": c0}
-    if proto in ("NECext", "Pioneer"):
+    if proto == "Pioneer":
+        sub = b1 if b1 != 0 else ((b0 ^ 0xFF) & 0xFF)
+        return {"protocol": "NEC_EXT", "address": b0, "subdevice": sub, "command": c0}
+    if proto == "NECext":
         if (b0 ^ b1) == 0xFF and ((c0 ^ c1) == 0xFF or c1 == 0):
             return {"protocol": "NEC", "address": b0, "command": c0}
         return {"protocol": "NEC_EXT", "address": b0, "subdevice": b1, "command": c0}
@@ -339,7 +383,8 @@ def map_flipper_signal(sig: dict) -> Optional[dict]:
     if proto == "RC6":
         return {"protocol": "RC6", "address": b0 & 0xFF, "command": c0 & 0xFF}
     if proto == "RCA":
-        return {"protocol": "RCA", "address": b0 & 0x0F, "command": c0 & 0xFF}
+        # Flipper Zero stores RCA 4-bit address and 8-bit command LSB-first; RcaEncoder transmits MSB-first
+        return {"protocol": "RCA", "address": rev_bits(b0 & 0x0F, 4), "command": rev_bits(c0 & 0xFF, 8)}
     if proto == "Kaseikyo":
         oem_id = (b2 << 8) | b1
         if oem_id == 0:
@@ -386,9 +431,9 @@ def dominant_protocol(keys: Dict[str, dict]) -> str:
 
 
 def ingest_legacy_json(brands: Dict[str, dict]) -> None:
-    if not LEGACY_JSON_FILE.exists():
+    if not BASELINE_JSON_FILE.exists():
         return
-    data = json.loads(LEGACY_JSON_FILE.read_text(encoding="utf-8"))
+    data = json.loads(BASELINE_JSON_FILE.read_text(encoding="utf-8"))
     for b in data:
         slug, display = slugify_brand(b["brandName"])
         entry = brands.setdefault(slug, {"brandId": slug, "brandName": display, "candidates": []})
@@ -461,6 +506,8 @@ def ingest_flipper_irdb(tv_root: Path, brands: Dict[str, dict]) -> None:
         if slug in EXCLUDED_BRAND_SLUGS:
             continue
         text = ir_path.read_text(encoding="utf-8", errors="ignore")
+        if NON_TV_MODEL_REGEX.search(ir_path.stem):
+            continue
         keys: Dict[str, dict] = {}
         current: Dict[str, str] = {}
         for line in text.splitlines() + ["#"]:
@@ -559,7 +606,7 @@ def ingest_lirc_xml(src_dir: Path, brands: Dict[str, dict]) -> None:
                     keys[tv_key] = spec
             has_vol = "VOL_UP" in keys or "VOL_DOWN" in keys
             has_ch = "CH_UP" in keys or "CH_DOWN" in keys
-            if "POWER" in keys and has_vol and has_ch and len(keys) >= 6:
+            if "POWER" in keys and has_vol and has_ch and len(keys) >= 5:
                 proto_label = dominant_protocol(keys)
                 label = f"{display} {rem_name} ({proto_label})"
                 brands.setdefault(slug, {"brandId": slug, "brandName": display, "candidates": []})[
@@ -568,6 +615,8 @@ def ingest_lirc_xml(src_dir: Path, brands: Dict[str, dict]) -> None:
 
 
 def build_nec_chassis_keys(proto: str, addr: int, sub: Optional[int], key_cmd_map: Dict[str, int]) -> Dict[str, dict]:
+    cmds = list(key_cmd_map.values())
+    assert len(set(cmds)) == len(cmds), f"Duplicate command in chassis map: {key_cmd_map}"
     out: Dict[str, dict] = {}
     for k, cmd in key_cmd_map.items():
         spec: dict = {"protocol": proto, "address": addr, "command": cmd}
@@ -582,7 +631,6 @@ def ingest_vietnam_regional_tv_brands(brands: Dict[str, dict]) -> None:
     Bổ sung các bộ mã chassis chuẩn thực tế (MStar / Realtek / MediaTek Android TV / Skyworth / Changhong / TCL OEM)
     cho các thương hiệu TV phổ biến tại thị trường Việt Nam & Đông Nam Á.
     """
-    # Chassis 1: MStar/MediaTek NEC 0x00FF / 0x04FB / 0x40BF / Skyworth 0x0E0E / TCL RCA-NEC
     mstar_00ff = build_nec_chassis_keys(
         "NEC",
         0x00,
@@ -591,7 +639,7 @@ def ingest_vietnam_regional_tv_brands(brands: Dict[str, dict]) -> None:
             "POWER": 0x45, "SOURCE": 0x47, "MUTE": 0x46,
             "VOL_UP": 0x15, "VOL_DOWN": 0x07, "CH_UP": 0x09, "CH_DOWN": 0x44,
             "DPAD_UP": 0x40, "DPAD_DOWN": 0x19, "DPAD_LEFT": 0x0D, "DPAD_RIGHT": 0x0C, "DPAD_CENTER": 0x18,
-            "BACK": 0x1C, "HOME": 0x43, "MENU": 0x4A, "EXIT": 0x52,
+            "BACK": 0x1C, "HOME": 0x43, "MENU": 0x04, "EXIT": 0x1D,
             "NUM_0": 0x08, "NUM_1": 0x16, "NUM_2": 0x1E, "NUM_3": 0x5E, "NUM_4": 0x0A,
             "NUM_5": 0x1B, "NUM_6": 0x5A, "NUM_7": 0x42, "NUM_8": 0x52, "NUM_9": 0x4A,
         },
@@ -640,10 +688,10 @@ def ingest_vietnam_regional_tv_brands(brands: Dict[str, dict]) -> None:
         0x40,
         None,
         {
-            "POWER": 0x12, "SOURCE": 0x0F, "MUTE": 0x10,
+            "POWER": 0x12, "SOURCE": 0x0B, "MUTE": 0x10,
             "VOL_UP": 0x1A, "VOL_DOWN": 0x1E, "CH_UP": 0x1B, "CH_DOWN": 0x1F,
-            "DPAD_UP": 0x0B, "DPAD_DOWN": 0x0E, "DPAD_LEFT": 0x10, "DPAD_RIGHT": 0x11, "DPAD_CENTER": 0x0D,
-            "BACK": 0x19, "HOME": 0x54, "MENU": 0x14, "EXIT": 0x1C,
+            "DPAD_UP": 0x19, "DPAD_DOWN": 0x1D, "DPAD_LEFT": 0x46, "DPAD_RIGHT": 0x47, "DPAD_CENTER": 0x0D,
+            "BACK": 0x48, "HOME": 0x54, "MENU": 0x14, "EXIT": 0x1C,
             "NUM_0": 0x00, "NUM_1": 0x01, "NUM_2": 0x02, "NUM_3": 0x03, "NUM_4": 0x04,
             "NUM_5": 0x05, "NUM_6": 0x06, "NUM_7": 0x07, "NUM_8": 0x08, "NUM_9": 0x09,
         },

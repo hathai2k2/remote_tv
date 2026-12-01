@@ -32,7 +32,7 @@ class IrTvTransport(
     }
 
     fun transmitSpec(spec: IrKeySpec): TransportResult {
-        val sircBits = if (spec.bitCount in listOf(12, 15, 20)) spec.bitCount else 12
+        val sircBits = if (spec.effectiveBitCount in listOf(12, 15, 20)) spec.effectiveBitCount else 12
         val signalResult = when (spec.protocol) {
             IrProtocolType.NEC -> Result.success(
                 NecEncoder.encode(spec.address, spec.command, subdevice = spec.subdevice)

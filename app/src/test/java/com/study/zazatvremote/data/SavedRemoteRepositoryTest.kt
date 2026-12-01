@@ -59,11 +59,13 @@ class SavedRemoteRepositoryTest {
         val store = InMemoryKeyValueStore()
         store.putString(
             "saved_tv_remotes_v1",
-            """[{"id":"old-1","name":"LG Cũ","brand":"LG","mode":"IR","irKeys":{"POWER":{"protocol":"NEC","address":4,"command":8,"bitCount":32}}}]"""
+            """[{"id":"old-1","name":"LG Cũ","brand":"LG","mode":"IR","irKeys":{"POWER":{"protocol":"NEC","address":4,"command":8}}}]"""
         )
         val repo = SavedRemoteRepository(store)
         val powerSpec = repo.getById("old-1")!!.irKeys.getValue(TvKey.POWER)
         assertNull(powerSpec.subdevice)
+        assertNull(powerSpec.bitCount)
+        assertEquals(32, powerSpec.effectiveBitCount)
         assertEquals(0x2002, powerSpec.effectiveOemId)
         assertEquals(38000, powerSpec.effectiveFrequencyHz)
     }

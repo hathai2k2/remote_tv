@@ -111,10 +111,19 @@ class IrEncodersTest {
         val sharp = SharpEncoder.encode(address = 0x01, command = 0x16)
         assertEquals(38000, sharp.frequencyHz)
         assertEquals(64, sharp.patternMicros.size)
+        // Frame 1 bit 14 (check bit) is 0 -> space at index 29 is 680us;
+        // Frame 2 bit 14 MUST be inverted to 1 -> space at index 32 + 29 = 61 MUST be 1680us
+        assertEquals(680, sharp.patternMicros[29])
+        assertEquals(1680, sharp.patternMicros[61])
 
         val rca = RcaEncoder.encode(address = 0x0F, command = 0x2A)
         assertEquals(56000, rca.frequencyHz)
         assertEquals(52, rca.patternMicros.size)
+        // MSB-first: 4 address bits of 0x0F are all 1 -> spaces at indices 3,5,7,9 are 2000us;
+        // bit 7 of command 0x2A (0010_1010) is 0 -> space at index 11 is 1000us; bit 5 is 1 -> space at index 15 is 2000us
+        assertEquals(2000, rca.patternMicros[3])
+        assertEquals(1000, rca.patternMicros[11])
+        assertEquals(2000, rca.patternMicros[15])
 
         val paddedRaw = RawSignalBuilder.build(38000, listOf(9000, 4500, 560)).getOrThrow()
         assertEquals(4, paddedRaw.patternMicros.size)
@@ -122,5 +131,37 @@ class IrEncodersTest {
 
         assertTrue(RawSignalBuilder.build(38000, emptyList()).isFailure)
         assertTrue(RawSignalBuilder.build(38000, listOf(9000, 0, 560, 560)).isFailure)
+    }
+
+    @Test
+    fun irTvTransport_dispatchesAllNewProtocolsWithCorrectCarrierFrequencies() {
+        val sentFreqs = mutableListOf<Int>()
+        val fakeTx = IrHardwareTransmitter(object : ConsumerIrGateway {
+            override val hasIrEmitter: Boolean = true
+            override fun getCarrierRanges(): List<IntRange> = listOf(20000..65000)
+            override fun transmit(carrierFrequency: Int, pattern: IntArray) {
+                assertTrue(pattern.size % 2 == 0)
+                assertTrue(pattern.all { it > 0 })
+                sentFreqs.add(carrierFrequency)
+            }
+        })
+        val dummy = com.study.zazatvremote.domain.model.SavedTvRemote(
+            id = "t1", name = "TV", brand = "Test", mode = com.study.zazatvremote.domain.model.RemoteMode.IR
+        )
+        val transport = IrTvTransport(dummy, fakeTx)
+        val specs = listOf(
+            com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.NEC_EXT, address = 0x04, subdevice = 0xAA, command = 0x08),
+            com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.NECX, address = 0x0E, subdevice = 0x0E, command = 0x0C),
+            com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.KASEIKYO, address = 0x08, subdevice = 0x00, command = 0x3D),
+            com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.RC6, address = 0x00, command = 0x0C),
+            com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.JVC, address = 0x03, command = 0x17),
+            com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.SHARP, address = 0x01, command = 0x16),
+            com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.RCA, address = 0x0F, command = 0x2A),
+            com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.RAW, frequencyHz = 40000, rawPattern = listOf(2400, 600, 1200, 600))
+        )
+        for (spec in specs) {
+            assertTrue(transport.transmitSpec(spec) is com.study.zazatvremote.domain.model.TransportResult.Success)
+        }
+        assertEquals(listOf(38000, 38000, 37000, 36000, 38000, 38000, 56000, 40000), sentFreqs)
     }
 }

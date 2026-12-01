@@ -33,12 +33,15 @@ data class IrKeySpec(
     val address: Int = 0,
     val subdevice: Int? = null,
     val command: Int = 0,
-    val bitCount: Int = 32,
+    val bitCount: Int? = null,
     val oemId: Int? = null,
     val frequencyHz: Int? = null,
     val prontoHex: String? = null,
     val rawPattern: List<Int>? = null
 ) {
+    val effectiveBitCount: Int
+        get() = bitCount?.takeIf { it > 0 } ?: 32
+
     val effectiveOemId: Int
         get() = oemId?.takeIf { it > 0 } ?: 0x2002
 

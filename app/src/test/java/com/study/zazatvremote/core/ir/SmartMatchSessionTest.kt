@@ -124,4 +124,40 @@ class SmartMatchSessionTest {
         assertEquals(2, captured.size)
         assertFalse(captured[0].contentEquals(captured[1]))
     }
+
+    @Test
+    fun compiledDatabase_excludesLegacyAssetNonTvDevicesBitReversedRcaAndCollidingKeys() {
+        val irDir = resolveIrAssetsDir()
+        assertFalse("Legacy ir_tv_brands.json must be removed", File(irDir.parentFile, "ir_tv_brands.json").exists())
+
+        val repo = createAssetRepo()
+        val brandIds = repo.getBrandSummaries().map { it.brandId }.toSet()
+        for (nonTv in listOf("canalsat", "azbox", "starsat", "yamaha", "bose", "streamzap")) {
+            assertFalse("Non-TV brand $nonTv leaked into TV index", nonTv in brandIds)
+        }
+
+        val sonyLabels = repo.getBrandById("sony")!!.codeSets.map { it.label.lowercase() }
+        assertFalse(sonyLabels.any { "dvd" in it || "vcr" in it })
+
+        // TCL RCA code sets must use standard MSB-first command 0x2A for POWER, never Flipper bit-reversed 0x54
+        val tclRcaSets = repo.getBrandById("tcl")!!.codeSets.filter { it.protocol == IrProtocolType.RCA }
+        assertTrue(tclRcaSets.isNotEmpty())
+        assertTrue(tclRcaSets.none { it.keys[TvKey.POWER]?.command == 0x54 })
+
+        // Regional chassis tables must not collide MUTE with DPAD_LEFT or MENU with NUM_9
+        for (bid in listOf("casper", "asanzo", "aqua", "darling")) {
+            for (cs in repo.getBrandById(bid)!!.codeSets) {
+                val muteCmd = cs.keys[TvKey.MUTE]?.command
+                val leftCmd = cs.keys[TvKey.DPAD_LEFT]?.command
+                if (muteCmd != null && leftCmd != null) {
+                    assertFalse("Collision MUTE==DPAD_LEFT in ${cs.codeSetId}", muteCmd == leftCmd)
+                }
+                val menuCmd = cs.keys[TvKey.MENU]?.command
+                val num9Cmd = cs.keys[TvKey.NUM_9]?.command
+                if (menuCmd != null && num9Cmd != null) {
+                    assertFalse("Collision MENU==NUM_9 in ${cs.codeSetId}", menuCmd == num9Cmd)
+                }
+            }
+        }
+    }
 }

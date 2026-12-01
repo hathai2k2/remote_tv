@@ -45,8 +45,8 @@ object SharpEncoder {
         val cmd8 = command and 0xFF
         // Frame 1: 5-bit address + 8-bit command + expansion(1) + check(0) (LSB-first)
         val frame1 = addr5 or (cmd8 shl 5) or (1 shl 13)
-        // Frame 2: same 5-bit address + inverted 8-bit command + inverted exp/check bits
-        val frame2 = frame1 xor 0x3FE0
+        // Frame 2: same 5-bit address + inverted 8-bit command + inverted exp & check bits (bits 5..14)
+        val frame2 = frame1 xor 0x7FE0
 
         val pulses = IntArray(64)
         var idx = 0
