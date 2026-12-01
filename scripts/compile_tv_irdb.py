@@ -39,6 +39,8 @@ VALID_PROTOCOLS = {
     "NEC",
     "NEC_EXT",
     "NECX",
+    "NEC42",
+    "NEC42_EXT",
     "SAMSUNG32",
     "SONY_SIRC",
     "RC5",
@@ -173,7 +175,18 @@ NON_TV_MODEL_REGEX = re.compile(
     re.IGNORECASE,
 )
 
-MAX_CODESETS_PER_BRAND = 35
+MAJOR_TV_BRANDS = {
+    "samsung", "lg", "sony", "tcl", "casper", "panasonic", "xiaomi", "coocaa",
+    "philips", "sharp", "toshiba", "skyworth", "hisense", "asanzo", "aqua",
+    "vsmart", "darling", "iffalcon", "ffalcon", "jvc", "hitachi", "sanyo",
+    "vizio", "haier", "changhong", "konka", "pioneer", "rca", "grundig",
+    "thomson", "daewoo", "mitsubishi", "aoc", "viewsonic", "benq", "sansui",
+    "insignia", "westinghouse", "magnavox", "zenith", "loewe", "goldstar",
+    "funai", "sceptre", "polaroid", "element", "akai", "blaupunkt", "telefunken",
+}
+
+MAX_MAJOR_CODESETS = 120
+MAX_MINOR_CODESETS = 12
 
 
 def slugify_brand(raw: str) -> Tuple[str, str]:
@@ -196,6 +209,7 @@ def map_key_name(raw_name: str) -> Optional[str]:
     s = re.sub(r"[^a-z0-9+_-]+", "_", raw_name.strip().lower()).strip("_")
     if s.startswith("key_"):
         s = s[4:]
+    s = re.sub(r"_r$", "", s)
     if not s or "pip" in s or "discrete" in s or "power_off" in s or "power_on" in s:
         if s in ("power_on", "pwr_on"):
             return None
@@ -217,19 +231,19 @@ def map_key_name(raw_name: str) -> Optional[str]:
     if s in exact_digits:
         return exact_digits[s]
 
-    if s in ("power", "pwr", "power_toggle", "standby", "on_off", "power_on_off", "tv_power", "power2"):
+    if s in ("power", "pwr", "power_toggle", "standby", "on_off", "power_on_off", "tv_power", "power2", "standby_on"):
         return "POWER"
     if s in ("mute", "muting", "volume_mute", "volume_mute_toggle", "vol_mute", "audio_mute"):
         return "MUTE"
-    if s in ("vol+", "vol_up", "volume_up", "volume+", "vol_plus", "volumeup", "volup", "right_vol+"):
+    if s in ("vol+", "vol_up", "volume_up", "volume+", "vol_plus", "volumeup", "volup", "right_vol+", "vol_up_page_up"):
         return "VOL_UP"
     if s in ("vol-", "vol_dn", "vol_down", "volume_down", "volume-", "vol_minus", "volumedown", "voldown"):
         return "VOL_DOWN"
-    if s in ("ch+", "ch_up", "ch_next", "channel_up", "channel+", "prog+", "prog_up", "program_up", "p+", "chup", "chan_up", "channelup"):
+    if s in ("ch+", "ch_up", "ch_next", "channel_up", "channel+", "prog+", "prog_up", "program_up", "p+", "chup", "chan_up", "channelup", "ch_page_up"):
         return "CH_UP"
-    if s in ("ch-", "ch_dn", "ch_down", "ch_prev", "channel_down", "channel-", "prog-", "prog_down", "program_down", "p-", "chdown", "chan_down", "channeldown"):
+    if s in ("ch-", "ch_dn", "ch_down", "ch_prev", "channel_down", "channel-", "prog-", "prog_down", "program_down", "p-", "chdown", "chan_down", "channeldown", "ch_page_down"):
         return "CH_DOWN"
-    if s in ("source", "input", "tv_av", "av", "input_select", "input_select_scroll", "tv_video", "video", "ext", "hdmi", "aux"):
+    if s in ("source", "input", "tv_av", "av", "input_select", "input_select_scroll", "tv_video", "video", "ext", "hdmi", "aux", "av_tv"):
         return "SOURCE"
     if s in ("up", "cursor_up", "dpad_up", "nav_up", "dir_up", "arrow_up"):
         return "DPAD_UP"
@@ -241,7 +255,7 @@ def map_key_name(raw_name: str) -> Optional[str]:
         return "DPAD_RIGHT"
     if s in ("ok", "enter", "select", "cursor_enter", "cursor_enter_select", "dpad_center", "confirm", "center"):
         return "DPAD_CENTER"
-    if s in ("back", "return", "prev_ch", "channel_previous", "last", "recall", "prev", "again", "previous"):
+    if s in ("back", "return", "prev_ch", "channel_previous", "last", "recall", "prev", "again", "previous", "last_ch", "q_view"):
         return "BACK"
     if s in ("home", "smart", "smart_hub", "hub", "portal", "internet", "apps"):
         return "HOME"
@@ -368,7 +382,15 @@ def map_flipper_signal(sig: dict) -> Optional[dict]:
     if proto == "NECext":
         if (b0 ^ b1) == 0xFF and ((c0 ^ c1) == 0xFF or c1 == 0):
             return {"protocol": "NEC", "address": b0, "command": c0}
-        return {"protocol": "NEC_EXT", "address": b0, "subdevice": b1, "command": c0}
+        cmd_val = (c0 | (c1 << 8)) if (c1 != 0 and (c0 ^ c1) != 0xFF) else c0
+        return {"protocol": "NEC_EXT", "address": b0, "subdevice": b1, "command": cmd_val}
+    if proto == "NEC42":
+        addr13 = (b0 | (b1 << 8)) & 0x1FFF
+        return {"protocol": "NEC42", "address": addr13, "command": c0 & 0xFF}
+    if proto == "NEC42ext":
+        addr26 = (b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)) & 0x3FFFFFF
+        cmd16 = (c0 | (c1 << 8)) & 0xFFFF
+        return {"protocol": "NEC42_EXT", "address": addr26, "command": cmd16}
     if proto == "Samsung32":
         return {"protocol": "SAMSUNG32", "address": b0, "command": c0}
     if proto == "SIRC":
@@ -378,8 +400,10 @@ def map_flipper_signal(sig: dict) -> Optional[dict]:
     if proto == "SIRC20":
         addr13 = (b0 | (b1 << 8)) & 0x1FFF
         return {"protocol": "SONY_SIRC", "address": addr13, "command": c0 & 0x7F, "bitCount": 20}
-    if proto in ("RC5", "RC5X"):
-        return {"protocol": "RC5", "address": b0 & 0x1F, "command": c0 & 0x7F}
+    if proto == "RC5":
+        return {"protocol": "RC5", "address": b0 & 0x1F, "command": c0 & 0x3F}
+    if proto == "RC5X":
+        return {"protocol": "RC5", "address": b0 & 0x1F, "command": (c0 & 0x3F) | 0x40}
     if proto == "RC6":
         return {"protocol": "RC6", "address": b0 & 0xFF, "command": c0 & 0xFF}
     if proto == "RCA":
@@ -403,23 +427,36 @@ def map_flipper_signal(sig: dict) -> Optional[dict]:
     return None
 
 
-def codeset_signature(keys: Dict[str, dict]) -> Tuple:
-    pwr = keys.get("POWER", {})
-    vol = keys.get("VOL_UP", {})
-    ch = keys.get("CH_UP", {})
-    proto = pwr.get("protocol", "")
+def key_spec_token(spec: Optional[dict]) -> Tuple:
+    if not spec:
+        return ("NONE",)
+    proto = spec.get("protocol", "")
     if proto == "RAW":
-        raw_head = tuple((pwr.get("rawPattern") or [])[:8])
-        return ("RAW", raw_head)
+        return ("RAW", spec.get("frequencyHz", 38000), tuple((spec.get("rawPattern") or [])[:12]))
     if proto == "PRONTO_HEX":
-        return ("PRONTO_HEX", (pwr.get("prontoHex") or "")[:44], (vol.get("prontoHex") or "")[:44])
+        return ("PRONTO_HEX", (spec.get("prontoHex") or "")[:48])
     return (
         proto,
-        pwr.get("address", -1),
-        pwr.get("subdevice", -1),
-        pwr.get("command", -1),
-        vol.get("command", -1),
-        ch.get("command", -1),
+        spec.get("address", 0),
+        spec.get("subdevice", -1),
+        spec.get("command", 0),
+        spec.get("bitCount", 0),
+    )
+
+
+def power_vol_signature(keys: Dict[str, dict]) -> Tuple:
+    return (key_spec_token(keys.get("POWER")), key_spec_token(keys.get("VOL_UP")))
+
+
+def full_keymap_signature(keys: Dict[str, dict]) -> Tuple:
+    return tuple((k, key_spec_token(keys[k])) for k in VALID_TV_KEYS if k in keys)
+
+
+def codeset_signature(keys: Dict[str, dict]) -> Tuple:
+    return (
+        key_spec_token(keys.get("POWER")),
+        key_spec_token(keys.get("VOL_UP")),
+        key_spec_token(keys.get("CH_UP")),
     )
 
 
@@ -492,7 +529,7 @@ def ingest_probonopd_irdb(src_dir: Path, brands: Dict[str, dict]) -> None:
             ].append((label, keys, 50))
 
 
-def ingest_flipper_irdb(tv_root: Path, brands: Dict[str, dict]) -> None:
+def ingest_flipper_irdb(tv_root: Path, brands: Dict[str, dict], weight: int = 60) -> None:
     if not tv_root.exists():
         return
     for ir_path in sorted(tv_root.rglob("*.ir")):
@@ -506,6 +543,9 @@ def ingest_flipper_irdb(tv_root: Path, brands: Dict[str, dict]) -> None:
         if slug in EXCLUDED_BRAND_SLUGS:
             continue
         text = ir_path.read_text(encoding="utf-8", errors="ignore")
+        first_two = [ln.strip() for ln in text.splitlines()[:2]]
+        if len(first_two) < 2 or first_two[0] != "Filetype: IR signals file":
+            continue
         if NON_TV_MODEL_REGEX.search(ir_path.stem):
             continue
         keys: Dict[str, dict] = {}
@@ -529,7 +569,63 @@ def ingest_flipper_irdb(tv_root: Path, brands: Dict[str, dict]) -> None:
             label = f"{model} ({proto_label})"
             brands.setdefault(slug, {"brandId": slug, "brandName": display, "candidates": []})[
                 "candidates"
-            ].append((label, keys, 60))
+            ].append((label, keys, weight))
+
+
+def ingest_irplus_tv(src_dir: Path, brands: Dict[str, dict]) -> None:
+    irplus_root = src_dir / "irplus-codes" / "codes"
+    if not irplus_root.exists():
+        return
+    for xml_path in sorted(irplus_root.rglob("*.*")):
+        if xml_path.suffix.lower() not in (".xml", ".irplus"):
+            continue
+        if NON_TV_MODEL_REGEX.search(xml_path.stem):
+            continue
+        try:
+            root = ET.parse(xml_path).getroot()
+        except Exception:
+            continue
+        for dev_el in root.findall("device"):
+            manuf = (dev_el.attrib.get("manufacturer") or "").strip()
+            model = (dev_el.attrib.get("model") or xml_path.stem).strip()
+            fmt = (dev_el.attrib.get("format") or "").strip().upper()
+            if not manuf or NON_TV_MODEL_REGEX.search(model):
+                continue
+            slug, display = slugify_brand(manuf)
+            if slug in EXCLUDED_BRAND_SLUGS or slug not in MAJOR_TV_BRANDS:
+                continue
+            keys: Dict[str, dict] = {}
+            for btn in dev_el.findall("button"):
+                raw_lbl = (btn.attrib.get("alt") or btn.attrib.get("label") or "").strip()
+                tv_key = map_key_name(raw_lbl)
+                if not tv_key or tv_key in keys or not btn.text:
+                    continue
+                payload = btn.text.strip()
+                spec = None
+                if fmt == "WINLIRC_NEC1":
+                    parts = [p for p in payload.split() if p.lower().startswith("0x")]
+                    if len(parts) == 2:
+                        w0, w1 = int(parts[0], 16), int(parts[1], 16)
+                        a = rev_bits((w0 >> 8) & 0xFF, 8)
+                        sub = rev_bits(w0 & 0xFF, 8)
+                        c = rev_bits((w1 >> 8) & 0xFF, 8)
+                        if (a ^ sub) == 0xFF:
+                            spec = {"protocol": "NEC", "address": a, "command": c}
+                        else:
+                            spec = {"protocol": "NEC_EXT", "address": a, "subdevice": sub, "command": c}
+                elif fmt == "WINLIRC_RC5" and payload.lower().startswith("0x"):
+                    v = int(payload, 16)
+                    addr5 = (v >> 6) & 0x1F
+                    cmd6 = v & 0x3F
+                    is_rc5x = (v & 0x1000) == 0
+                    spec = {"protocol": "RC5", "address": addr5, "command": cmd6 | (0x40 if is_rc5x else 0)}
+                if spec:
+                    keys[tv_key] = spec
+            if "POWER" in keys and ("VOL_UP" in keys or "VOL_DOWN" in keys) and ("CH_UP" in keys or "CH_DOWN" in keys):
+                proto_label = dominant_protocol(keys)
+                brands.setdefault(slug, {"brandId": slug, "brandName": display, "candidates": []})[
+                    "candidates"
+                ].append((f"{display} {model} ({proto_label})", keys, 85))
 
 
 def is_valid_pronto_0000(ccf_text: str) -> Optional[str]:
@@ -761,10 +857,29 @@ def compile_database(src_dir: Path) -> Tuple[int, int]:
     brands: Dict[str, dict] = {}
     ingest_legacy_json(brands)
     ingest_vietnam_regional_tv_brands(brands)
+    ingest_irplus_tv(src_dir, brands)
+    ingest_flipper_irdb(src_dir / "flipper-official-irdb" / "database" / "categories" / "TVs", brands, weight=80)
     ingest_probonopd_irdb(src_dir, brands)
-    ingest_flipper_irdb(src_dir / "Flipper-IRDB-main" / "TVs", brands)
-    ingest_flipper_irdb(src_dir / "UberFlipper" / "TVs", brands)
+    ingest_flipper_irdb(src_dir / "Flipper-IRDB-main" / "TVs", brands, weight=65)
+    ingest_flipper_irdb(src_dir / "UberFlipper" / "TVs", brands, weight=60)
     ingest_lirc_xml(src_dir, brands)
+
+    # Kế thừa các họ mã OEM thực tế từ tập đoàn mẹ cho các thương hiệu con phổ biến tại VN (trọng số thấp hơn mã gốc)
+    oem_links = [
+        ("coocaa", "Coocaa", ["skyworth"]),
+        ("aqua", "Aqua", ["haier", "sanyo"]),
+        ("iffalcon", "iFFALCON", ["tcl"]),
+        ("casper", "Casper", ["changhong", "hisense"]),
+        ("lg", "LG", ["goldstar"]),
+    ]
+    for child_slug, child_display, parent_slugs in oem_links:
+        child_entry = brands.setdefault(
+            child_slug, {"brandId": child_slug, "brandName": child_display, "candidates": []}
+        )
+        for p_slug in parent_slugs:
+            for p_label, p_keys, _pw in brands.get(p_slug, {}).get("candidates", []):
+                if dominant_protocol(p_keys) != "RAW":
+                    child_entry["candidates"].append((f"{child_display} OEM • {p_label}", p_keys, 30))
 
     ASSETS_IR_DIR.mkdir(parents=True, exist_ok=True)
     if BRANDS_OUT_DIR.exists():
@@ -776,35 +891,50 @@ def compile_database(src_dir: Path) -> Tuple[int, int]:
     total_codesets = 0
 
     for slug, bdata in brands.items():
+        is_major = slug in MAJOR_TV_BRANDS
+        max_cap = MAX_MAJOR_CODESETS if is_major else MAX_MINOR_CODESETS
         candidates = bdata["candidates"]
-        # Sắp xếp ưu tiên (source_weight cao, nhiều phím hơn) trước khi khử trùng lặp
         candidates.sort(key=lambda item: (item[2], len(item[1])), reverse=True)
+
         seen_sigs = set()
-        deduped_sets: List[dict] = []
-        for idx, (label, keys, _weight) in enumerate(candidates):
-            sig = codeset_signature(keys)
+        unique_items: List[Tuple[str, Dict[str, dict], int]] = []
+        for label, keys, weight in candidates:
+            sig = full_keymap_signature(keys) if is_major else codeset_signature(keys)
             if sig in seen_sigs:
                 continue
             seen_sigs.add(sig)
-            proto = dominant_protocol(keys)
+            unique_items.append((label, keys, weight))
+
+        if not unique_items:
+            continue
+
+        # Sắp xếp 2 tầng:
+        # - Tier 1: đại diện giàu phím nhất của từng họ sóng (POWER, VOL_UP) khác nhau để dò mù nhanh trúng nhất
+        # - Tier 2: các biến thể đời máy/phím phụ (HOME, SOURCE, MENU, BACK...) cho phép chọn theo tên Model
+        seen_pv = set()
+        tier1: List[Tuple[str, Dict[str, dict], int]] = []
+        tier2: List[Tuple[str, Dict[str, dict], int]] = []
+        # Sắp theo (len(keys), weight) giảm dần trước khi chọn đại diện Tier 1
+        unique_items.sort(key=lambda item: (len(item[1]), item[2]), reverse=True)
+        for item in unique_items:
+            pv = power_vol_signature(item[1])
+            if pv not in seen_pv:
+                seen_pv.add(pv)
+                tier1.append(item)
+            else:
+                tier2.append(item)
+
+        ordered_items = (tier1 + tier2)[:max_cap]
+        deduped_sets: List[dict] = []
+        for i, (label, keys, _w) in enumerate(ordered_items, start=1):
             deduped_sets.append(
                 {
-                    "codeSetId": f"{slug}_{len(deduped_sets) + 1}",
+                    "codeSetId": f"{slug}_{i}",
                     "label": label,
-                    "protocol": proto,
+                    "protocol": dominant_protocol(keys),
                     "keys": keys,
                 }
             )
-            if len(deduped_sets) >= MAX_CODESETS_PER_BRAND:
-                break
-
-        if not deduped_sets:
-            continue
-
-        # Sắp xếp lại: bộ mã nhiều phím nhất lên đầu để tăng tỷ lệ ăn ngay khi thử Smart Match
-        deduped_sets.sort(key=lambda cs: len(cs["keys"]), reverse=True)
-        for i, cs in enumerate(deduped_sets, start=1):
-            cs["codeSetId"] = f"{slug}_{i}"
 
         brand_name = bdata["brandName"]
         pop_rank = 999
@@ -875,7 +1005,11 @@ def verify_assets() -> None:
                 assert k in VALID_TV_KEY_SET, f"Invalid TvKey {k}"
                 assert spec["protocol"] in VALID_PROTOCOLS, f"Invalid key protocol {spec['protocol']}"
 
-    assert total_sets >= 600, f"Expected >= 600 TV codeSets, got {total_sets}"
+    assert total_sets >= 1500, f"Expected >= 1500 TV codeSets, got {total_sets}"
+    count_by_id = {e["brandId"]: e["codeSetCount"] for e in index_data}
+    for req_id, min_cnt in [("samsung", 40), ("sony", 40), ("lg", 30), ("panasonic", 30), ("philips", 40)]:
+        actual = count_by_id.get(req_id, 0)
+        assert actual >= min_cnt, f"Expected {req_id} >= {min_cnt} codeSets, got {actual}"
     print(f"VERIFY OK: {len(index_data)} TV brands, {total_sets} deduplicated TV codeSets")
     print("Protocol distribution:", dict(proto_counter.most_common()))
 
