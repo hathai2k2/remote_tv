@@ -7,10 +7,18 @@ enum class RemoteMode {
 
 enum class IrProtocolType(val displayName: String) {
     NEC("NEC (38 kHz)"),
+    NEC_EXT("NEC Extended 16-bit (38 kHz)"),
+    NECX("NECx (38 kHz)"),
     SAMSUNG32("Samsung32 (38 kHz)"),
     SONY_SIRC("Sony SIRC (40 kHz)"),
     RC5("Philips RC5 (36 kHz)"),
-    PRONTO_HEX("Pronto Hex")
+    RC6("Philips RC6 (36 kHz)"),
+    KASEIKYO("Panasonic / Kaseikyo (37 kHz)"),
+    JVC("JVC (38 kHz)"),
+    SHARP("Sharp (38 kHz)"),
+    RCA("RCA (56 kHz)"),
+    PRONTO_HEX("Pronto Hex"),
+    RAW("Raw IR Timing")
 }
 
 enum class WifiTvProtocol(val displayName: String, val defaultPort: Int) {
@@ -23,10 +31,20 @@ enum class WifiTvProtocol(val displayName: String, val defaultPort: Int) {
 data class IrKeySpec(
     val protocol: IrProtocolType,
     val address: Int = 0,
+    val subdevice: Int? = null,
     val command: Int = 0,
     val bitCount: Int = 32,
-    val prontoHex: String? = null
-)
+    val oemId: Int? = null,
+    val frequencyHz: Int? = null,
+    val prontoHex: String? = null,
+    val rawPattern: List<Int>? = null
+) {
+    val effectiveOemId: Int
+        get() = oemId?.takeIf { it > 0 } ?: 0x2002
+
+    val effectiveFrequencyHz: Int
+        get() = frequencyHz?.takeIf { it > 0 } ?: 38000
+}
 
 data class SavedTvRemote(
     val id: String,

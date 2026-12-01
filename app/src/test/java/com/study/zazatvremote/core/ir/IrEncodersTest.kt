@@ -1,8 +1,14 @@
 package com.study.zazatvremote.core.ir
 
+import com.study.zazatvremote.core.ir.protocol.JvcEncoder
+import com.study.zazatvremote.core.ir.protocol.KaseikyoEncoder
 import com.study.zazatvremote.core.ir.protocol.NecEncoder
+import com.study.zazatvremote.core.ir.protocol.RawSignalBuilder
 import com.study.zazatvremote.core.ir.protocol.Rc5Encoder
+import com.study.zazatvremote.core.ir.protocol.Rc6Encoder
+import com.study.zazatvremote.core.ir.protocol.RcaEncoder
 import com.study.zazatvremote.core.ir.protocol.Samsung32Encoder
+import com.study.zazatvremote.core.ir.protocol.SharpEncoder
 import com.study.zazatvremote.core.ir.protocol.SonySircEncoder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,5 +60,67 @@ class IrEncodersTest {
         assertTrue(first.patternMicros.all { it > 0 })
         assertTrue(first.patternMicros.size % 2 == 0)
         assertFalse(first.patternMicros.contentEquals(second.patternMicros))
+    }
+
+    @Test
+    fun necExtendedAndNecx_encodeSubdeviceAndCustomLeaderMark() {
+        val ext = NecEncoder.encode(address = 0x04, command = 0x08, subdevice = 0xAA, leaderMarkMicros = 9000)
+        val necx = NecEncoder.encode(address = 0x07, command = 0x02, subdevice = 0x07, leaderMarkMicros = 4500)
+        assertEquals(9000, ext.patternMicros[0])
+        assertEquals(4500, necx.patternMicros[0])
+        assertEquals(68, necx.patternMicros.size)
+        // Subdevice bit 0 of 0xAA is 0 -> pulse index 2 + 8*2 = 18 is mark 560, index 19 is space 560
+        assertEquals(560, ext.patternMicros[19])
+        // Subdevice bit 1 of 0xAA is 1 -> pulse index 21 is space 1690
+        assertEquals(1690, ext.patternMicros[21])
+    }
+
+    @Test
+    fun kaseikyoEncoder_panasonicPower_generates37kHzAnd100PulsesWithValidXorChecksum() {
+        val signal = KaseikyoEncoder.encode(address = 0x00, subdevice = 0x80, command = 0x3D)
+        assertEquals(37000, signal.frequencyHz)
+        assertEquals(100, signal.patternMicros.size)
+        assertEquals(3456, signal.patternMicros[0])
+        assertEquals(1728, signal.patternMicros[1])
+        // Checksum = byte2(0x02) xor byte3(0x80) xor byte4(0x3D) = 0xBF -> bit 0 is 1 (1296us space at bit 40 -> idx 2 + 40*2 + 1 = 83)
+        assertEquals(1296, signal.patternMicros[83])
+        // Mandatory stop mark (432us) + trailing space (74000us)
+        assertEquals(432, signal.patternMicros[98])
+        assertEquals(74000, signal.patternMicros[99])
+    }
+
+    @Test
+    fun rc6Encoder_consecutiveCalls_flipsTrailerToggleAndKeepsEvenPositivePulses() {
+        val encoder = Rc6Encoder()
+        val first = encoder.encode(address = 0x00, command = 0x0C)
+        val second = encoder.encode(address = 0x00, command = 0x0C)
+        assertEquals(36000, first.frequencyHz)
+        assertEquals(2666, first.patternMicros[0])
+        assertEquals(889, first.patternMicros[1])
+        assertTrue(first.patternMicros.size % 2 == 0)
+        assertTrue(first.patternMicros.all { it > 0 })
+        assertFalse(first.patternMicros.contentEquals(second.patternMicros))
+    }
+
+    @Test
+    fun jvcSharpRcaAndRaw_generateValidConsumerIrPatternsAndRejectMalformedRaw() {
+        val jvc = JvcEncoder.encode(address = 0x03, command = 0x17)
+        assertEquals(38000, jvc.frequencyHz)
+        assertEquals(36, jvc.patternMicros.size)
+
+        val sharp = SharpEncoder.encode(address = 0x01, command = 0x16)
+        assertEquals(38000, sharp.frequencyHz)
+        assertEquals(64, sharp.patternMicros.size)
+
+        val rca = RcaEncoder.encode(address = 0x0F, command = 0x2A)
+        assertEquals(56000, rca.frequencyHz)
+        assertEquals(52, rca.patternMicros.size)
+
+        val paddedRaw = RawSignalBuilder.build(38000, listOf(9000, 4500, 560)).getOrThrow()
+        assertEquals(4, paddedRaw.patternMicros.size)
+        assertEquals(40000, paddedRaw.patternMicros[3])
+
+        assertTrue(RawSignalBuilder.build(38000, emptyList()).isFailure)
+        assertTrue(RawSignalBuilder.build(38000, listOf(9000, 0, 560, 560)).isFailure)
     }
 }
