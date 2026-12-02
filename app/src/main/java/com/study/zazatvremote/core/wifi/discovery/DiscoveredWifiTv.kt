@@ -20,9 +20,15 @@ data class DiscoveredWifiTv(
         val cleanName = customName.trim().ifEmpty { "$manufacturer TV ($host)" }
         val cleanBrand = manufacturer.trim().ifEmpty {
             when (protocol) {
+                WifiTvProtocol.ANDROID_TV_REMOTE -> "Android TV"
                 WifiTvProtocol.SAMSUNG_TIZEN -> "Samsung"
                 WifiTvProtocol.LG_WEBOS -> "LG"
                 WifiTvProtocol.ROKU_ECP -> "Roku"
+                WifiTvProtocol.SONY_BRAVIA_IRCC -> "Sony"
+                WifiTvProtocol.PANASONIC_VIERA -> "Panasonic"
+                WifiTvProtocol.PHILIPS_JOINTSPACE -> "Philips"
+                WifiTvProtocol.VIZIO_SMARTCAST -> "Vizio"
+                WifiTvProtocol.FIRE_TV_ADB -> "Fire TV"
                 WifiTvProtocol.DLNA_UPNP -> "DLNA TV"
             }
         }

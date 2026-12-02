@@ -232,4 +232,34 @@ class SmartMatchSessionTest {
 
         assertEquals(3, session.searchCandidates("").size)
     }
+
+    @Test
+    fun all15FeaturedBrandsFromHub_existWithRichDeduplicatedIrCodeSets() {
+        val repo = createAssetRepo()
+        val requiredMinCounts = mapOf(
+            "android" to 4,
+            "google_tv" to 4,
+            "fire_tv" to 3,
+            "roku" to 5,
+            "samsung" to 40,
+            "tcl" to 15,
+            "haier" to 8,
+            "lg" to 30,
+            "sony" to 40,
+            "sharp" to 20,
+            "panasonic" to 30,
+            "philips" to 40,
+            "vizio" to 10,
+            "toshiba" to 30,
+            "acer" to 4
+        )
+        for ((brandId, minSets) in requiredMinCounts) {
+            val brand = repo.getBrandById(brandId)
+            assertNotNull("Expected featured brand '$brandId' in IR database", brand)
+            assertTrue(
+                "Expected '$brandId' >= $minSets codeSets, got ${brand!!.codeSets.size}",
+                brand.codeSets.size >= minSets
+            )
+        }
+    }
 }

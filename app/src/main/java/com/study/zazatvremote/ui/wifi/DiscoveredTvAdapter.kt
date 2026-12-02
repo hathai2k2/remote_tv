@@ -18,8 +18,14 @@ class DiscoveredTvAdapter(
     }
 
     fun addDevice(tv: DiscoveredWifiTv) {
-        items.add(tv)
-        notifyItemInserted(items.lastIndex)
+        val existingIdx = items.indexOfFirst { it.host == tv.host }
+        if (existingIdx >= 0) {
+            items[existingIdx] = tv
+            notifyItemChanged(existingIdx)
+        } else {
+            items.add(tv)
+            notifyItemInserted(items.lastIndex)
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {

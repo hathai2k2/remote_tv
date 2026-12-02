@@ -35,8 +35,18 @@ class SavedRemoteRepository(private val store: KeyValueStore) {
     fun getAll(): List<SavedTvRemote> {
         val raw = store.getString(KEY_REMOTES) ?: return emptyList()
         return runCatching {
-            gson.fromJson<List<SavedTvRemote>>(raw, listType) ?: emptyList()
+            val parsed = gson.fromJson<List<SavedTvRemote?>>(raw, listType) ?: emptyList()
+            parsed.mapNotNull { item -> normalizeDeserializedRemote(item) }
         }.getOrDefault(emptyList())
+    }
+
+    @Suppress("SENSELESS_COMPARISON")
+    private fun normalizeDeserializedRemote(item: SavedTvRemote?): SavedTvRemote? {
+        if (item == null || item.id == null || item.mode == null) return null
+        val safeName = if (item.name == null) "Smart TV" else item.name
+        val safeBrand = if (item.brand == null) "TV" else item.brand
+        val safeIrKeys = if (item.irKeys == null) emptyMap() else item.irKeys
+        return item.copy(name = safeName, brand = safeBrand, irKeys = safeIrKeys)
     }
 
     @Synchronized

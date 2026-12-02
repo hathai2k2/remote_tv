@@ -10,6 +10,8 @@ object TransportLogFormatter {
             "[OK] Phím '${key.labelVi}' -> ${result.detail}"
         is TransportResult.PairingRequired ->
             "[CẦN GHÉP ĐÔI] '${key.labelVi}': ${result.instruction}"
+        is TransportResult.PairingPinRequired ->
+            "[NHẬP MÃ PIN] '${key.labelVi}': ${result.instruction}"
         is TransportResult.HardwareUnavailable ->
             "[THIẾU PHẦN CỨNG] '${key.labelVi}': ${result.reason}"
         is TransportResult.NetworkError ->

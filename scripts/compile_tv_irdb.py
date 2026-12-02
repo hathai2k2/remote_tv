@@ -32,7 +32,10 @@ INDEX_OUT_FILE = ASSETS_IR_DIR / "tv_brands_index.json"
 BASELINE_JSON_FILE = REPO_ROOT / "scripts" / "baseline_tv_codesets.json"
 
 DEFAULT_SCRATCH_SRC = Path(
-    "/home/thai/.gemini/antigravity-cli/brain/137060f6-f726-4b46-9fc9-d2d11144ccaf/scratch/irdb_src"
+    os.environ.get(
+        "ZAZA_IRDB_SRC",
+        "/home/thai/.gemini/antigravity-cli/brain/137060f6-f726-4b46-9fc9-d2d11144ccaf/scratch/irdb_src",
+    )
 )
 
 VALID_PROTOCOLS = {
@@ -104,6 +107,13 @@ POPULAR_VN_BRANDS: Dict[str, Tuple[int, str, List[str]]] = {
     "jvc": (18, "JVC", ["jvc tv", "victor"]),
     "hitachi": (19, "Hitachi", ["hitachi tv"]),
     "sanyo": (20, "Sanyo", ["sanyo tv"]),
+    "haier": (21, "Haier", ["haier tv", "haier android tv", "haier google tv"]),
+    "vizio": (22, "Vizio", ["vizio tv", "smartcast", "vizio smartcast"]),
+    "roku": (23, "Roku", ["roku tv", "tcl roku", "hisense roku", "sharp roku", "roku stick"]),
+    "android": (24, "Android", ["android tv", "android box", "tv box", "mecool", "mi box"]),
+    "google_tv": (25, "Google TV", ["googletv", "chromecast", "onn 4k", "google tv"]),
+    "fire_tv": (26, "Fire TV", ["firetv", "amazon fire", "amazon tv", "fire tv omni", "fire stick"]),
+    "acer": (27, "Acer", ["acer tv", "acer google tv", "acer i series"]),
 }
 
 BRAND_CANONICAL_MAP = {
@@ -149,7 +159,6 @@ EXCLUDED_BRAND_SLUGS = {
     "panasat",
     "pansat",
     "pctv",
-    "roku",
     "scientific_atlanta",
     "starhub",
     "starsat",
@@ -170,7 +179,7 @@ EXCLUDED_BRAND_SLUGS = {
 }
 
 NON_TV_MODEL_REGEX = re.compile(
-    r"(dvd|vcr|cdplayer|bluray|blu-ray|amplifier|receiver|digibox|freebox|settop|aircon|projector|camcorder|soundbar|xbox|playstation|mibox|mi[\s_-]*box)"
+    r"(dvd|vcr|cdplayer|bluray|blu-ray|amplifier|receiver|digibox|freebox|settop|aircon|projector|camcorder|soundbar|soundbridge|xbox|playstation|mibox|mi[\s_-]*box)"
     r"|(?:^|[\s_.-])(amp|tuner|sat|dvb|stb|cable|fan|camera|tape|deck|laserdisc|hifi|stereo|mce)(?:$|[\s_.-])",
     re.IGNORECASE,
 )
@@ -183,6 +192,7 @@ MAJOR_TV_BRANDS = {
     "thomson", "daewoo", "mitsubishi", "aoc", "viewsonic", "benq", "sansui",
     "insignia", "westinghouse", "magnavox", "zenith", "loewe", "goldstar",
     "funai", "sceptre", "polaroid", "element", "akai", "blaupunkt", "telefunken",
+    "android", "google_tv", "fire_tv", "roku", "acer",
 }
 
 MAX_MAJOR_CODESETS = 120
@@ -542,6 +552,35 @@ def ingest_probonopd_irdb(src_dir: Path, brands: Dict[str, dict]) -> None:
             ].append((label, keys, 50))
 
 
+def parse_flipper_ir_keys(ir_path: Path) -> Dict[str, dict]:
+    if not ir_path.exists():
+        return {}
+    text = ir_path.read_text(encoding="utf-8", errors="ignore")
+    first_two = [ln.strip() for ln in text.splitlines()[:2]]
+    if len(first_two) < 2 or first_two[0] != "Filetype: IR signals file":
+        return {}
+    keys: Dict[str, dict] = {}
+    current: Dict[str, str] = {}
+    for line in text.splitlines() + ["#"]:
+        line = line.strip()
+        if line.startswith("#"):
+            if "name" in current:
+                tv_key = map_key_name(current["name"])
+                if tv_key and tv_key not in keys:
+                    spec = map_flipper_signal(current)
+                    if spec:
+                        keys[tv_key] = spec
+            current = {}
+        elif ":" in line:
+            k, v = line.split(":", 1)
+            ks, vs = k.strip(), v.strip()
+            if ks == "data" and ks in current:
+                current[ks] = f"{current[ks]} {vs}"
+            else:
+                current[ks] = vs
+    return keys
+
+
 def ingest_flipper_irdb(tv_root: Path, brands: Dict[str, dict], weight: int = 60) -> None:
     if not tv_root.exists():
         return
@@ -555,27 +594,9 @@ def ingest_flipper_irdb(tv_root: Path, brands: Dict[str, dict], weight: int = 60
         slug, display = slugify_brand(raw_brand)
         if slug in EXCLUDED_BRAND_SLUGS:
             continue
-        text = ir_path.read_text(encoding="utf-8", errors="ignore")
-        first_two = [ln.strip() for ln in text.splitlines()[:2]]
-        if len(first_two) < 2 or first_two[0] != "Filetype: IR signals file":
-            continue
         if NON_TV_MODEL_REGEX.search(ir_path.stem):
             continue
-        keys: Dict[str, dict] = {}
-        current: Dict[str, str] = {}
-        for line in text.splitlines() + ["#"]:
-            line = line.strip()
-            if line.startswith("#"):
-                if "name" in current:
-                    tv_key = map_key_name(current["name"])
-                    if tv_key and tv_key not in keys:
-                        spec = map_flipper_signal(current)
-                        if spec:
-                            keys[tv_key] = spec
-                current = {}
-            elif ":" in line:
-                k, v = line.split(":", 1)
-                current[k.strip()] = v.strip()
+        keys = parse_flipper_ir_keys(ir_path)
         if "POWER" in keys and len(keys) >= 4:
             model = ir_path.stem.replace("_", " ").strip()
             proto_label = dominant_protocol(keys)
@@ -858,12 +879,155 @@ def ingest_vietnam_regional_tv_brands(brands: Dict[str, dict]) -> None:
             }),
             ("iFFALCON Android TV (NEC 0x40)", changhong_40bf),
         ]),
+        ("android", "Android", [
+            ("Android TV Realtek Chassis (NEC 0x80)", realtek_807f),
+            ("Android TV MStar Chassis (NEC 0x00)", mstar_00ff),
+            ("Android TV MStar 0x04 (NEC 0x04)", mstar_04fb),
+            ("Android TV Skyworth OEM (NECx 0x0E)", skyworth_0e0e),
+        ]),
+        ("google_tv", "Google TV", [
+            ("TCL / iFFALCON Google TV (RCA 56kHz)", {
+                "POWER": {"protocol": "RCA", "address": 0x0F, "command": 0x2A},
+                "SOURCE": {"protocol": "RCA", "address": 0x0F, "command": 0x13},
+                "MUTE": {"protocol": "RCA", "address": 0x0F, "command": 0x3F},
+                "VOL_UP": {"protocol": "RCA", "address": 0x0F, "command": 0x2F},
+                "VOL_DOWN": {"protocol": "RCA", "address": 0x0F, "command": 0x2E},
+                "CH_UP": {"protocol": "RCA", "address": 0x0F, "command": 0x2D},
+                "CH_DOWN": {"protocol": "RCA", "address": 0x0F, "command": 0x2C},
+                "DPAD_UP": {"protocol": "RCA", "address": 0x0F, "command": 0x59},
+                "DPAD_DOWN": {"protocol": "RCA", "address": 0x0F, "command": 0x58},
+                "DPAD_LEFT": {"protocol": "RCA", "address": 0x0F, "command": 0x57},
+                "DPAD_RIGHT": {"protocol": "RCA", "address": 0x0F, "command": 0x56},
+                "DPAD_CENTER": {"protocol": "RCA", "address": 0x0F, "command": 0xF4},
+                "BACK": {"protocol": "RCA", "address": 0x0F, "command": 0xE2},
+                "HOME": {"protocol": "RCA", "address": 0x0F, "command": 0xF7},
+                "MENU": {"protocol": "RCA", "address": 0x0F, "command": 0x38},
+                "EXIT": {"protocol": "RCA", "address": 0x0F, "command": 0xE3},
+            }),
+            ("Sony BRAVIA Google TV (SIRC 12-bit)", {
+                "POWER": {"protocol": "SONY_SIRC", "address": 1, "command": 21, "bitCount": 12},
+                "SOURCE": {"protocol": "SONY_SIRC", "address": 1, "command": 37, "bitCount": 12},
+                "MUTE": {"protocol": "SONY_SIRC", "address": 1, "command": 20, "bitCount": 12},
+                "VOL_UP": {"protocol": "SONY_SIRC", "address": 1, "command": 18, "bitCount": 12},
+                "VOL_DOWN": {"protocol": "SONY_SIRC", "address": 1, "command": 19, "bitCount": 12},
+                "CH_UP": {"protocol": "SONY_SIRC", "address": 1, "command": 16, "bitCount": 12},
+                "CH_DOWN": {"protocol": "SONY_SIRC", "address": 1, "command": 17, "bitCount": 12},
+                "DPAD_UP": {"protocol": "SONY_SIRC", "address": 1, "command": 116, "bitCount": 12},
+                "DPAD_DOWN": {"protocol": "SONY_SIRC", "address": 1, "command": 117, "bitCount": 12},
+                "DPAD_LEFT": {"protocol": "SONY_SIRC", "address": 1, "command": 52, "bitCount": 12},
+                "DPAD_RIGHT": {"protocol": "SONY_SIRC", "address": 1, "command": 51, "bitCount": 12},
+                "DPAD_CENTER": {"protocol": "SONY_SIRC", "address": 1, "command": 101, "bitCount": 12},
+                "BACK": {"protocol": "SONY_SIRC", "address": 30, "command": 35, "bitCount": 15},
+                "HOME": {"protocol": "SONY_SIRC", "address": 1, "command": 96, "bitCount": 12},
+                "MENU": {"protocol": "SONY_SIRC", "address": 30, "command": 54, "bitCount": 15},
+            }),
+            ("Philips Google TV (RC6 Mode 0)", {
+                "POWER": {"protocol": "RC6", "address": 0, "command": 0x0C},
+                "SOURCE": {"protocol": "RC6", "address": 0, "command": 0x38},
+                "MUTE": {"protocol": "RC6", "address": 0, "command": 0x0D},
+                "VOL_UP": {"protocol": "RC6", "address": 0, "command": 0x10},
+                "VOL_DOWN": {"protocol": "RC6", "address": 0, "command": 0x11},
+                "CH_UP": {"protocol": "RC6", "address": 0, "command": 0x20},
+                "CH_DOWN": {"protocol": "RC6", "address": 0, "command": 0x21},
+                "DPAD_UP": {"protocol": "RC6", "address": 0, "command": 0x58},
+                "DPAD_DOWN": {"protocol": "RC6", "address": 0, "command": 0x59},
+                "DPAD_LEFT": {"protocol": "RC6", "address": 0, "command": 0x5A},
+                "DPAD_RIGHT": {"protocol": "RC6", "address": 0, "command": 0x5B},
+                "DPAD_CENTER": {"protocol": "RC6", "address": 0, "command": 0x5C},
+                "BACK": {"protocol": "RC6", "address": 0, "command": 0x0A},
+                "HOME": {"protocol": "RC6", "address": 0, "command": 0x54},
+                "MENU": {"protocol": "RC6", "address": 0, "command": 0x40},
+            }),
+            ("Google TV Realtek / Hisense / Casper (NEC 0x80)", realtek_807f),
+            ("Google TV Skyworth / Coocaa (NECx 0x0E)", skyworth_0e0e),
+            ("Google TV Haier / Changhong OEM (NEC 0x40)", changhong_40bf),
+        ]),
+        ("acer", "Acer", [
+            ("Acer Google TV I-Series / V-Series (NEC 0x80)", realtek_807f),
+            ("Acer Android TV MStar (NEC 0x00)", mstar_00ff),
+            ("Acer Smart LED TV (NEC 0x04)", mstar_04fb),
+        ]),
+        ("roku", "Roku", [
+            ("Roku TV Standard TCL / Hisense / Onn (NEC_EXT 0xEAC7)", {
+                "POWER": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x17},
+                "MUTE": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x20},
+                "VOL_UP": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x0F},
+                "VOL_DOWN": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x10},
+                "DPAD_UP": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x19},
+                "DPAD_DOWN": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x33},
+                "DPAD_LEFT": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x1E},
+                "DPAD_RIGHT": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x2D},
+                "DPAD_CENTER": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x2A},
+                "BACK": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x66},
+                "HOME": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x03},
+                "MENU": {"protocol": "NEC_EXT", "address": 0xEA, "subdevice": 0xC7, "command": 0x61},
+            }),
+        ]),
+        ("fire_tv", "Fire TV", [
+            ("Amazon Fire TV Omni Series 4K (NEC_EXT 0x027D)", {
+                "POWER": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x46},
+                "HOME": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x9F},
+                "MENU": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x45},
+                "BACK": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x0D},
+                "VOL_UP": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x0C},
+                "VOL_DOWN": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x19},
+                "MUTE": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x4C},
+                "DPAD_UP": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x48},
+                "DPAD_DOWN": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x4D},
+                "DPAD_LEFT": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x4E},
+                "DPAD_RIGHT": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x49},
+                "DPAD_CENTER": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x4A},
+                "CH_UP": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x0F},
+                "CH_DOWN": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x5A},
+            }),
+            ("Insignia / Toshiba Fire TV Edition (NEC 0x05)", {
+                "POWER": {"protocol": "NEC", "address": 0x05, "command": 0x1C},
+                "SOURCE": {"protocol": "NEC", "address": 0x05, "command": 0x03},
+                "MUTE": {"protocol": "NEC", "address": 0x05, "command": 0x12},
+                "VOL_UP": {"protocol": "NEC", "address": 0x05, "command": 0x10},
+                "VOL_DOWN": {"protocol": "NEC", "address": 0x05, "command": 0x11},
+                "CH_UP": {"protocol": "NEC", "address": 0x05, "command": 0x0E},
+                "CH_DOWN": {"protocol": "NEC", "address": 0x05, "command": 0x0F},
+                "DPAD_UP": {"protocol": "NEC", "address": 0x05, "command": 0x40},
+                "DPAD_DOWN": {"protocol": "NEC", "address": 0x05, "command": 0x41},
+                "DPAD_LEFT": {"protocol": "NEC", "address": 0x05, "command": 0x07},
+                "DPAD_RIGHT": {"protocol": "NEC", "address": 0x05, "command": 0x06},
+                "DPAD_CENTER": {"protocol": "NEC", "address": 0x05, "command": 0x44},
+                "BACK": {"protocol": "NEC", "address": 0x05, "command": 0x28},
+                "HOME": {"protocol": "NEC", "address": 0x05, "command": 0x7C},
+                "MENU": {"protocol": "NEC", "address": 0x05, "command": 0x43},
+            }),
+        ]),
     ]
 
     for slug, display, sets in vn_profiles:
         entry = brands.setdefault(slug, {"brandId": slug, "brandName": display, "candidates": []})
         for label, keys in sets:
             entry["candidates"].append((label, keys, 90))
+
+
+def ingest_streaming_platform_ir(src_dir: Path, brands: Dict[str, dict]) -> None:
+    platform_globs = [
+        ("roku", "Roku", "Flipper-IRDB-main/Streaming_Devices/Roku/*.ir", 75),
+        ("roku", "Roku", "Flipper-IRDB-main/TVs/*/*[Rr]oku*.ir", 72),
+        ("fire_tv", "Fire TV", "Flipper-IRDB-main/Streaming_Devices/Amazon/*.ir", 75),
+        ("fire_tv", "Fire TV", "Flipper-IRDB-main/TVs/Amazon*/*.ir", 80),
+        ("fire_tv", "Fire TV", "Flipper-IRDB-main/TVs/*/*[Ff]ire*.ir", 72),
+        ("android", "Android", "Flipper-IRDB-main/Streaming_Devices/Mecool/*.ir", 75),
+        ("android", "Android", "Flipper-IRDB-main/Streaming_Devices/Bqeel/*.ir", 70),
+        ("android", "Android", "Flipper-IRDB-main/Streaming_Devices/Formuler/*.ir", 70),
+        ("android", "Android", "Flipper-IRDB-main/TVs/*/*Android*.ir", 72),
+    ]
+    for slug, display, rel_glob, weight in platform_globs:
+        entry = brands.setdefault(slug, {"brandId": slug, "brandName": display, "candidates": []})
+        for ir_path in sorted(src_dir.glob(rel_glob)):
+            if NON_TV_MODEL_REGEX.search(ir_path.stem):
+                continue
+            keys = parse_flipper_ir_keys(ir_path)
+            if "POWER" in keys and len(keys) >= 4:
+                model = ir_path.stem.replace("_", " ").strip()
+                proto_label = dominant_protocol(keys)
+                entry["candidates"].append((f"{model} ({proto_label})", keys, weight))
 
 
 def compile_database(src_dir: Path) -> Tuple[int, int]:
@@ -876,6 +1040,7 @@ def compile_database(src_dir: Path) -> Tuple[int, int]:
     ingest_flipper_irdb(src_dir / "Flipper-IRDB-main" / "TVs", brands, weight=65)
     ingest_flipper_irdb(src_dir / "UberFlipper" / "TVs", brands, weight=60)
     ingest_lirc_xml(src_dir, brands)
+    ingest_streaming_platform_ir(src_dir, brands)
 
     # Kế thừa các họ mã OEM thực tế từ tập đoàn mẹ cho các thương hiệu con phổ biến tại VN (trọng số thấp hơn mã gốc)
     oem_links = [

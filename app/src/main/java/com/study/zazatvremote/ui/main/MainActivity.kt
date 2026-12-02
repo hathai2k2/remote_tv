@@ -13,6 +13,7 @@ import com.study.zazatvremote.data.repository.SavedRemoteRepository
 import com.study.zazatvremote.databinding.ActivityMainBinding
 import com.study.zazatvremote.ui.common.IrToastPolicy
 import com.study.zazatvremote.ui.common.ToastDisplayer
+import com.study.zazatvremote.ui.connect.SmartConnectActivity
 import com.study.zazatvremote.ui.ir.AddIrTvActivity
 import com.study.zazatvremote.ui.remote.RemoteControlActivity
 import com.study.zazatvremote.ui.wifi.AddWifiTvActivity
@@ -52,6 +53,9 @@ class MainActivity : AppCompatActivity() {
         binding.rvSavedRemotes.layoutManager = LinearLayoutManager(this)
         binding.rvSavedRemotes.adapter = adapter
 
+        binding.btnSmartConnectHub.setOnClickListener {
+            startActivity(Intent(this, SmartConnectActivity::class.java))
+        }
         binding.btnAddIrTv.setOnClickListener {
             ToastDisplayer.show(
                 this,

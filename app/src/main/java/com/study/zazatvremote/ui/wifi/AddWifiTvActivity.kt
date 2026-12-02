@@ -8,7 +8,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.study.zazatvremote.core.wifi.discovery.SsdpDiscoveryScanner
+import com.study.zazatvremote.core.wifi.discovery.NearbyTvScanner
 import com.study.zazatvremote.data.repository.SavedRemoteRepository
 import com.study.zazatvremote.databinding.ActivityAddWifiTvBinding
 import com.study.zazatvremote.databinding.DialogManualWifiBinding
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 class AddWifiTvActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAddWifiTvBinding
-    private lateinit var scanner: SsdpDiscoveryScanner
+    private lateinit var scanner: NearbyTvScanner
     private lateinit var repository: SavedRemoteRepository
     private lateinit var adapter: DiscoveredTvAdapter
     private var scanJob: Job? = null
@@ -36,7 +36,7 @@ class AddWifiTvActivity : AppCompatActivity() {
         binding = ActivityAddWifiTvBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        scanner = SsdpDiscoveryScanner(this, NetworkHttpClient.shared)
+        scanner = NearbyTvScanner(this, NetworkHttpClient.shared)
         repository = SavedRemoteRepository(this)
         adapter = DiscoveredTvAdapter { tv ->
             val saved = tv.toSavedRemote()
@@ -61,32 +61,33 @@ class AddWifiTvActivity : AppCompatActivity() {
         var foundCount = 0
 
         scanJob = lifecycleScope.launch {
-            scanner.scanLan(timeoutMs = 3800L)
+            scanner.scanNearby(timeoutMs = 4000L)
                 .onStart {
                     binding.progressScan.visibility = View.VISIBLE
                     binding.btnScanSsdp.isEnabled = false
                     binding.tvScanStatus.text =
-                        "Đang gửi gói SSDP M-SEARCH tới 239.255.255.250:1900..."
+                        "Đang quét TV gần đây qua mDNS (_androidtvremote2 / _googlecast / _viziocast) + SSDP..."
                 }
                 .catch { e ->
                     binding.tvScanStatus.text =
                         "Lỗi quét mạng LAN: ${e.message ?: e.javaClass.simpleName}"
                 }
-                .onCompletion {
+                .onCompletion { cause ->
+                    if (cause is kotlinx.coroutines.CancellationException) return@onCompletion
                     binding.progressScan.visibility = View.GONE
                     binding.btnScanSsdp.isEnabled = true
-                    if (foundCount == 0) {
+                    if (adapter.itemCount == 0) {
                         binding.tvScanStatus.text =
-                            "Không tìm thấy TV phản hồi SSDP. Kiểm tra TV đã bật cùng mạng Wi-Fi hoặc bấm 'Nhập IP thủ công'."
+                            "Không tìm thấy TV phản hồi mDNS/SSDP. Kiểm tra TV đã bật cùng mạng Wi-Fi hoặc bấm 'Nhập IP thủ công'."
                     } else {
                         binding.tvScanStatus.text =
-                            "Hoàn tất quét SSDP: phát hiện $foundCount Smart TV trong mạng LAN."
+                            "Hoàn tất quét LAN: phát hiện ${adapter.itemCount} Smart TV gần đây."
                     }
                 }
                 .collect { tv ->
-                    foundCount++
                     adapter.addDevice(tv)
-                    binding.tvScanStatus.text = "Đã tìm thấy $foundCount thiết bị..."
+                    foundCount = adapter.itemCount
+                    binding.tvScanStatus.text = "Đã tìm thấy ${adapter.itemCount} thiết bị..."
                 }
         }
     }

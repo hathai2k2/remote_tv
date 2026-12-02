@@ -208,6 +208,90 @@
     "popularRank": 20
   },
   {
+    "brandId": "haier",
+    "brandName": "Haier",
+    "aliases": [
+      "haier tv",
+      "haier android tv",
+      "haier google tv"
+    ],
+    "codeSetCount": 11,
+    "popularRank": 21
+  },
+  {
+    "brandId": "vizio",
+    "brandName": "Vizio",
+    "aliases": [
+      "vizio tv",
+      "smartcast",
+      "vizio smartcast"
+    ],
+    "codeSetCount": 16,
+    "popularRank": 22
+  },
+  {
+    "brandId": "roku",
+    "brandName": "Roku",
+    "aliases": [
+      "roku tv",
+      "tcl roku",
+      "hisense roku",
+      "sharp roku",
+      "roku stick"
+    ],
+    "codeSetCount": 11,
+    "popularRank": 23
+  },
+  {
+    "brandId": "android",
+    "brandName": "Android",
+    "aliases": [
+      "android tv",
+      "android box",
+      "tv box",
+      "mecool",
+      "mi box"
+    ],
+    "codeSetCount": 9,
+    "popularRank": 24
+  },
+  {
+    "brandId": "google_tv",
+    "brandName": "Google TV",
+    "aliases": [
+      "googletv",
+      "chromecast",
+      "onn 4k",
+      "google tv"
+    ],
+    "codeSetCount": 6,
+    "popularRank": 25
+  },
+  {
+    "brandId": "fire_tv",
+    "brandName": "Fire TV",
+    "aliases": [
+      "firetv",
+      "amazon fire",
+      "amazon tv",
+      "fire tv omni",
+      "fire stick"
+    ],
+    "codeSetCount": 6,
+    "popularRank": 26
+  },
+  {
+    "brandId": "acer",
+    "brandName": "Acer",
+    "aliases": [
+      "acer tv",
+      "acer google tv",
+      "acer i series"
+    ],
+    "codeSetCount": 7,
+    "popularRank": 27
+  },
+  {
     "brandId": "tv_10moons",
     "brandName": "10Moons",
     "aliases": [],
@@ -240,13 +324,6 @@
     "brandName": "Accessmedia",
     "aliases": [],
     "codeSetCount": 1,
-    "popularRank": 999
-  },
-  {
-    "brandId": "acer",
-    "brandName": "Acer",
-    "aliases": [],
-    "codeSetCount": 2,
     "popularRank": 999
   },
   {
@@ -457,13 +534,6 @@
     "brandName": "Anam",
     "aliases": [],
     "codeSetCount": 3,
-    "popularRank": 999
-  },
-  {
-    "brandId": "android",
-    "brandName": "Android",
-    "aliases": [],
-    "codeSetCount": 1,
     "popularRank": 999
   },
   {
@@ -2053,13 +2123,6 @@
     "brandName": "Haas",
     "aliases": [],
     "codeSetCount": 1,
-    "popularRank": 999
-  },
-  {
-    "brandId": "haier",
-    "brandName": "Haier",
-    "aliases": [],
-    "codeSetCount": 11,
     "popularRank": 999
   },
   {
@@ -4965,13 +5028,6 @@
     "brandName": "Vivitek",
     "aliases": [],
     "codeSetCount": 3,
-    "popularRank": 999
-  },
-  {
-    "brandId": "vizio",
-    "brandName": "Vizio",
-    "aliases": [],
-    "codeSetCount": 16,
     "popularRank": 999
   },
   {

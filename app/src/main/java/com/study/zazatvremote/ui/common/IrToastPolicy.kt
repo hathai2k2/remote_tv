@@ -32,6 +32,7 @@ object IrToastPolicy {
         is TransportResult.UnsupportedKey ->
             "Phím '${key.labelVi}' chưa có mã: ${result.reason}"
         is TransportResult.PairingRequired,
+        is TransportResult.PairingPinRequired,
         is TransportResult.NetworkError,
         is TransportResult.Success -> null
     }

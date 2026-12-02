@@ -1,5 +1,7 @@
 package com.study.zazatvremote.ui.ir
 
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -10,15 +12,20 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
+import com.google.gson.Gson
 import com.study.zazatvremote.core.ir.IrHardwareTransmitter
 import com.study.zazatvremote.core.ir.database.IrBrandRepository
 import com.study.zazatvremote.core.ir.database.IrTvBrandSummary
 import com.study.zazatvremote.core.ir.database.SmartMatchSession
 import com.study.zazatvremote.core.ir.protocol.FlipperIrFileParser
 import com.study.zazatvremote.core.ir.protocol.ProntoHexDecoder
+import com.study.zazatvremote.core.ir.verification.IrAutoVerifyOutcome
+import com.study.zazatvremote.core.ir.verification.IrLanVerifier
+import com.study.zazatvremote.core.wifi.discovery.DiscoveredWifiTv
 import com.study.zazatvremote.data.repository.SavedRemoteRepository
 import com.study.zazatvremote.databinding.ActivityAddIrTvBinding
 import com.study.zazatvremote.databinding.BottomSheetBrandPickerBinding
@@ -31,9 +38,11 @@ import com.study.zazatvremote.domain.model.TvKey
 import com.study.zazatvremote.ui.common.DialogSubmissionPolicy
 import com.study.zazatvremote.ui.common.HapticHelper
 import com.study.zazatvremote.ui.common.IrToastPolicy
+import com.study.zazatvremote.ui.common.NetworkHttpClient
 import com.study.zazatvremote.ui.common.ToastDisplayer
 import com.study.zazatvremote.ui.common.TransportLogFormatter
 import com.study.zazatvremote.ui.remote.RemoteControlActivity
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 class AddIrTvActivity : AppCompatActivity() {
@@ -42,8 +51,11 @@ class AddIrTvActivity : AppCompatActivity() {
     private lateinit var brandRepo: IrBrandRepository
     private lateinit var savedRepo: SavedRemoteRepository
     private lateinit var transmitter: IrHardwareTransmitter
+    private lateinit var irLanVerifier: IrLanVerifier
     private var selectedSummary: IrTvBrandSummary? = null
     private var currentSession: SmartMatchSession? = null
+    private var linkedNearbyTv: DiscoveredWifiTv? = null
+    private var initialModelHint: String? = null
     private val popularChipMap = LinkedHashMap<String, Chip>()
 
     private val importIrLauncher = registerForActivityResult(
@@ -62,17 +74,27 @@ class AddIrTvActivity : AppCompatActivity() {
         brandRepo = IrBrandRepository(this)
         savedRepo = SavedRemoteRepository(this)
         transmitter = IrHardwareTransmitter(this)
+        irLanVerifier = IrLanVerifier(NetworkHttpClient.shared)
+
+        initialModelHint = intent.getStringExtra(EXTRA_MODEL_HINT)
+        linkedNearbyTv = intent.getStringExtra(EXTRA_NEARBY_TV_JSON)?.let { json ->
+            runCatching { Gson().fromJson(json, DiscoveredWifiTv::class.java) }.getOrNull()
+        }
 
         binding.btnBack.setOnClickListener { finish() }
         binding.tvIrDbStats.text =
             "Kho offline: ${brandRepo.totalBrandCount} hãng TV • ${brandRepo.totalCodeSetCount} bộ mã thực tế"
 
+        setupNearbyLinkedCard()
         setupPopularBrandChips()
         binding.btnSelectBrand.setOnClickListener { showBrandPickerBottomSheet() }
         binding.btnPickCodeSet.setOnClickListener { showCodeSetPickerBottomSheet() }
 
-        // Mặc định chọn hãng đầu tiên (Samsung)
-        brandRepo.getBrandSummaries().firstOrNull()?.let { selectBrand(it, forceReload = true) }
+        val preselectId = intent.getStringExtra(EXTRA_PRESELECT_BRAND_ID)
+        val initialSummary = preselectId?.let { id ->
+            brandRepo.getBrandSummaries().firstOrNull { it.brandId == id }
+        } ?: brandRepo.getBrandSummaries().firstOrNull()
+        initialSummary?.let { selectBrand(it, forceReload = true, applyModelHint = true) }
 
         binding.btnTestPower.setOnClickListener { testCandidateKey(TvKey.POWER) }
         binding.btnTestVolUp.setOnClickListener { testCandidateKey(TvKey.VOL_UP) }
@@ -129,7 +151,73 @@ class AddIrTvActivity : AppCompatActivity() {
         }
     }
 
-    private fun selectBrand(summary: IrTvBrandSummary, forceReload: Boolean = false) {
+    private fun setupNearbyLinkedCard() {
+        val tv = linkedNearbyTv
+        if (tv == null) {
+            binding.cardNearbyLinkedTv.visibility = View.GONE
+            return
+        }
+        binding.cardNearbyLinkedTv.visibility = View.VISIBLE
+        binding.tvLinkedTvTitle.text =
+            "TV gần đã nhận diện: ${tv.friendlyName} (${tv.host} • ${tv.protocol.displayName})"
+        binding.etRemoteName.setText(tv.friendlyName)
+
+        binding.btnAutoVerifyIrLan.setOnClickListener {
+            val session = currentSession ?: return@setOnClickListener
+            HapticHelper.tick(this)
+            setNavigationEnabled(false)
+            binding.tvIrTestLog.text =
+                "Đang tự động bắn thử các bộ mã đầu và kiểm tra phản hồi âm thanh/nguồn của '${tv.friendlyName}' qua mạng LAN..."
+
+            lifecycleScope.launch {
+                val outcome = try {
+                    irLanVerifier.autoScanUntilMatch(
+                        session = session,
+                        transmitter = transmitter,
+                        tv = tv,
+                        maxAttempts = 6
+                    )
+                } finally {
+                    setNavigationEnabled(true)
+                }
+                renderSession()
+                val text = when (outcome) {
+                    is IrAutoVerifyOutcome.ConfirmedMatch -> outcome.detail
+                    is IrAutoVerifyOutcome.NoStateChange -> outcome.detail
+                    is IrAutoVerifyOutcome.ManualConfirmationNeeded -> outcome.detail
+                    is IrAutoVerifyOutcome.IrHardwareMissing -> outcome.reason
+                }
+                binding.tvIrTestLog.text = text
+                ToastDisplayer.show(this@AddIrTvActivity, text, Toast.LENGTH_LONG)
+            }
+        }
+
+        binding.btnSaveHybridRemote.setOnClickListener {
+            val session = currentSession ?: return@setOnClickListener
+            val hybrid = session.buildHybridSavedRemote(
+                customName = binding.etRemoteName.text?.toString().orEmpty(),
+                discoveredTv = tv
+            )
+            savedRepo.save(hybrid)
+            startActivity(RemoteControlActivity.createIntent(this, hybrid.id))
+            finish()
+        }
+    }
+
+    private fun setNavigationEnabled(enabled: Boolean) {
+        binding.btnAutoVerifyIrLan.isEnabled = enabled
+        binding.btnSelectBrand.isEnabled = enabled
+        binding.btnPickCodeSet.isEnabled = enabled
+        binding.btnPrevCodeSet.isEnabled = enabled
+        binding.btnNextCodeSet.isEnabled = enabled
+        popularChipMap.values.forEach { it.isEnabled = enabled }
+    }
+
+    private fun selectBrand(
+        summary: IrTvBrandSummary,
+        forceReload: Boolean = false,
+        applyModelHint: Boolean = false
+    ) {
         if (!forceReload && selectedSummary?.brandId == summary.brandId) {
             popularChipMap[summary.brandId]?.isChecked = true
             return
@@ -140,10 +228,16 @@ class AddIrTvActivity : AppCompatActivity() {
             return
         }
         selectedSummary = summary
-        currentSession = SmartMatchSession(brandDetail)
+        currentSession = if (applyModelHint && !initialModelHint.isNullOrBlank()) {
+            SmartMatchSession.createWithModelHint(brandDetail, initialModelHint)
+        } else {
+            SmartMatchSession(brandDetail)
+        }
         binding.btnSelectBrand.text =
             "${summary.brandName} (${summary.codeSetCount} bộ mã)  •  Chạm để tìm hãng khác"
-        binding.etRemoteName.setText("TV ${summary.brandName}")
+        if (linkedNearbyTv == null) {
+            binding.etRemoteName.setText("TV ${summary.brandName}")
+        }
 
         popularChipMap.forEach { (id, chip) ->
             chip.isChecked = (id == summary.brandId)
@@ -363,4 +457,21 @@ class AddIrTvActivity : AppCompatActivity() {
             }
         } ?: uri.lastPathSegment
     }.getOrNull()
+
+    companion object {
+        private const val EXTRA_PRESELECT_BRAND_ID = "extra_preselect_brand_id"
+        private const val EXTRA_MODEL_HINT = "extra_model_hint"
+        private const val EXTRA_NEARBY_TV_JSON = "extra_nearby_tv_json"
+
+        fun createIntent(
+            context: Context,
+            preselectBrandId: String? = null,
+            modelHint: String? = null,
+            linkedNearbyTv: DiscoveredWifiTv? = null
+        ): Intent = Intent(context, AddIrTvActivity::class.java).apply {
+            if (!preselectBrandId.isNullOrBlank()) putExtra(EXTRA_PRESELECT_BRAND_ID, preselectBrandId)
+            if (!modelHint.isNullOrBlank()) putExtra(EXTRA_MODEL_HINT, modelHint)
+            if (linkedNearbyTv != null) putExtra(EXTRA_NEARBY_TV_JSON, Gson().toJson(linkedNearbyTv))
+        }
+    }
 }

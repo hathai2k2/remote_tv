@@ -4,6 +4,7 @@ import com.study.zazatvremote.core.ir.IrHardwareTransmitter
 import com.study.zazatvremote.core.ir.IrTvTransport
 import com.study.zazatvremote.core.ir.protocol.Rc5Encoder
 import com.study.zazatvremote.core.ir.protocol.Rc6Encoder
+import com.study.zazatvremote.core.wifi.discovery.DiscoveredWifiTv
 import com.study.zazatvremote.domain.model.RemoteMode
 import com.study.zazatvremote.domain.model.SavedTvRemote
 import com.study.zazatvremote.domain.model.TransportResult
@@ -34,6 +35,7 @@ class SmartMatchSession(val brand: IrTvBrand) {
         mode = RemoteMode.IR
     )
 
+    @Volatile
     var currentIndex: Int = 0
         private set
 
@@ -41,17 +43,20 @@ class SmartMatchSession(val brand: IrTvBrand) {
         get() = brand.codeSets.size
 
     val currentCandidate: IrCodeSet
-        get() = brand.codeSets[currentIndex]
+        @Synchronized get() = brand.codeSets[currentIndex]
 
     val recommendedTestKeys: List<TvKey> = listOf(TvKey.POWER, TvKey.VOL_UP, TvKey.VOL_DOWN, TvKey.MUTE)
 
+    @Synchronized
     fun transmitTestKey(key: TvKey, transmitter: IrHardwareTransmitter): TransportResult {
-        val spec = currentCandidate.keys[key]
-            ?: return TransportResult.UnsupportedKey("Bộ mã ${currentCandidate.label} chưa có phím ${key.labelVi}")
+        val chosen = currentCandidate
+        val spec = chosen.keys[key]
+            ?: return TransportResult.UnsupportedKey("Bộ mã ${chosen.label} chưa có phím ${key.labelVi}")
         val previewTransport = IrTvTransport(previewStubRemote, transmitter, rc5Encoder, rc6Encoder)
         return previewTransport.transmitSpec(spec)
     }
 
+    @Synchronized
     fun jumpTo(index: Int): Boolean {
         if (index !in 0 until totalCandidates) return false
         currentIndex = index
@@ -75,6 +80,7 @@ class SmartMatchSession(val brand: IrTvBrand) {
         }
     }
 
+    @Synchronized
     fun nextCandidate(): Boolean {
         if (currentIndex + 1 < totalCandidates) {
             currentIndex++
@@ -83,6 +89,7 @@ class SmartMatchSession(val brand: IrTvBrand) {
         return false
     }
 
+    @Synchronized
     fun previousCandidate(): Boolean {
         if (currentIndex > 0) {
             currentIndex--
@@ -91,12 +98,15 @@ class SmartMatchSession(val brand: IrTvBrand) {
         return false
     }
 
+    @Synchronized
     fun markCurrentRejected(): Boolean = nextCandidate()
 
+    @Synchronized
     fun resetToStart() {
         currentIndex = 0
     }
 
+    @Synchronized
     fun wrapToEnd() {
         currentIndex = totalCandidates - 1
     }
@@ -113,7 +123,56 @@ class SmartMatchSession(val brand: IrTvBrand) {
         )
     }
 
+    fun buildHybridSavedRemote(customName: String, discoveredTv: DiscoveredWifiTv): SavedTvRemote {
+        val chosen = currentCandidate
+        val finalName = customName.trim().ifEmpty { discoveredTv.friendlyName.ifBlank { "TV ${brand.brandName}" } }
+        return SavedTvRemote(
+            id = "hybrid_${brand.brandId}_${UUID.randomUUID().toString().take(8)}",
+            name = finalName,
+            brand = brand.brandName,
+            mode = RemoteMode.HYBRID,
+            irKeys = chosen.keys,
+            wifiHost = discoveredTv.host,
+            wifiPort = discoveredTv.port,
+            wifiProtocol = discoveredTv.protocol,
+            controlUrl = discoveredTv.renderingControlUrl
+        )
+    }
+
     companion object {
         private val NON_ALNUM_REGEX = "[^a-z0-9]".toRegex()
+        private val STOP_TOKENS = setOf(
+            "tv", "smart", "led", "lcd", "oled", "qled", "uhd", "4k", "8k", "hdr",
+            "series", "phong", "khach", "ngu", "living", "room", "bedroom"
+        )
+
+        fun createWithModelHint(brand: IrTvBrand, modelHint: String?): SmartMatchSession {
+            if (modelHint.isNullOrBlank() || brand.codeSets.size <= 1) {
+                return SmartMatchSession(brand)
+            }
+            val normBrand = IrBrandRepository.normalizeForSearch(brand.brandName)
+            val tokens = IrBrandRepository.normalizeForSearch(modelHint)
+                .split(' ')
+                .map { it.replace(NON_ALNUM_REGEX, "") }
+                .filter { it.length >= 3 && it !in STOP_TOKENS && it != normBrand }
+                .distinct()
+
+            if (tokens.isEmpty()) return SmartMatchSession(brand)
+
+            val scored = brand.codeSets.mapIndexed { origIdx, cs ->
+                val target = IrBrandRepository.normalizeForSearch(cs.label).replace(NON_ALNUM_REGEX, " ")
+                val compact = target.replace(" ", "")
+                val matchScore = tokens.count { tok ->
+                    target.contains(tok) || compact.contains(tok)
+                }
+                Triple(matchScore, origIdx, cs)
+            }
+            if (scored.all { it.first == 0 }) return SmartMatchSession(brand)
+
+            val reordered = scored
+                .sortedWith(compareByDescending<Triple<Int, Int, IrCodeSet>> { it.first }.thenBy { it.second })
+                .map { it.third }
+            return SmartMatchSession(brand.copy(codeSets = reordered))
+        }
     }
 }

@@ -66,19 +66,30 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSmartConnectHub"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginTop="14dp"
+        android:text="Kết nối TV &amp; 15 Hãng lớn (Quét gần + Check IR)"
+        android:textAllCaps="false"
+        app:cornerRadius="12dp"
+        app:icon="@drawable/ic_wifi" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddIrTv"
+            style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="0dp"
-            android:layout_height="52dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:text="Thêm TV IR"
+            android:text="Kho 735 hãng IR"
             android:textAllCaps="false"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_ir" />
@@ -87,10 +98,10 @@
             android:id="@+id/btnAddWifiTv"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="0dp"
-            android:layout_height="52dp"
+            android:layout_height="48dp"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="Quét TV Wi-Fi"
+            android:text="Quét LAN nhanh"
             android:textAllCaps="false"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_wifi" />

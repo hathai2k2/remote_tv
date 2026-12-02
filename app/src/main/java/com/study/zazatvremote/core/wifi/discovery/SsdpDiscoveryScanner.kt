@@ -119,6 +119,8 @@ class SsdpDiscoveryScanner(
             }
         }
 
+        if (!isSafeLanHost(hostFromLoc)) return null
+
         val meta = "${headers.st.orEmpty()} ${headers.server.orEmpty()} ${headers.usn.orEmpty()}"
         val fallbackProto = when {
             meta.contains("roku", ignoreCase = true) -> WifiTvProtocol.ROKU_ECP
@@ -159,6 +161,8 @@ class SsdpDiscoveryScanner(
         private val SEARCH_TARGETS = listOf(
             "urn:schemas-upnp-org:device:MediaRenderer:1",
             "urn:dial-multiscreen-org:service:dial:1",
+            "urn:schemas-sony-com:service:IRCC:1",
+            "urn:panasonic-com:service:p00NetworkControl:1",
             "roku:ecp",
             "ssdp:all"
         )
@@ -166,13 +170,19 @@ class SsdpDiscoveryScanner(
         fun isControllableTvCandidate(details: UpnpDeviceDetails): Boolean =
             !(details.detectedProtocol == WifiTvProtocol.DLNA_UPNP && details.renderingControlUrl == null)
 
+        fun isSafeLanHost(host: String): Boolean = runCatching {
+            val clean = host.trim()
+            if (clean.isEmpty()) return false
+            val addr = InetAddress.getByName(clean)
+            !addr.isLoopbackAddress && (addr.isSiteLocalAddress || addr.isLinkLocalAddress)
+        }.getOrDefault(false)
+
         fun isSafeLanHttpUrl(url: String): Boolean = runCatching {
             val uri = URI(url.trim())
             val scheme = uri.scheme?.lowercase(Locale.US)
             if (scheme != "http" && scheme != "https") return false
             val host = uri.host?.takeIf { it.isNotBlank() } ?: return false
-            val addr = InetAddress.getByName(host)
-            !addr.isLoopbackAddress && (addr.isSiteLocalAddress || addr.isLinkLocalAddress)
+            isSafeLanHost(host)
         }.getOrDefault(false)
 
         fun buildMSearchPayload(searchTarget: String): String =

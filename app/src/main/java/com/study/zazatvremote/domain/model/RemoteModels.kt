@@ -2,7 +2,8 @@ package com.study.zazatvremote.domain.model
 
 enum class RemoteMode {
     IR,
-    WIFI
+    WIFI,
+    HYBRID
 }
 
 enum class IrProtocolType(val displayName: String) {
@@ -24,9 +25,15 @@ enum class IrProtocolType(val displayName: String) {
 }
 
 enum class WifiTvProtocol(val displayName: String, val defaultPort: Int) {
+    ANDROID_TV_REMOTE("Android TV / Google TV (TLS v2)", 6466),
     SAMSUNG_TIZEN("Samsung Tizen (WebSocket)", 8002),
     LG_WEBOS("LG webOS (SSAP WebSocket)", 3000),
     ROKU_ECP("Roku TV (HTTP ECP)", 8060),
+    SONY_BRAVIA_IRCC("Sony Bravia (HTTP IRCC)", 80),
+    PANASONIC_VIERA("Panasonic Viera (NRC SOAP)", 55000),
+    PHILIPS_JOINTSPACE("Philips JointSpace (HTTP JSON)", 1925),
+    VIZIO_SMARTCAST("Vizio SmartCast (HTTPS)", 7345),
+    FIRE_TV_ADB("Amazon Fire TV (ADB LAN)", 5555),
     DLNA_UPNP("DLNA / UPnP (RenderingControl)", 49152)
 }
 

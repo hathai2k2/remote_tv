@@ -30,6 +30,10 @@
         </activity>
 
         <activity
+            android:name=".ui.connect.SmartConnectActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.ir.AddIrTvActivity"
             android:exported="false" />
 

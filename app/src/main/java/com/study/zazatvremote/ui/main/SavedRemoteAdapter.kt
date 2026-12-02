@@ -37,19 +37,30 @@ class SavedRemoteAdapter(
         fun bind(item: SavedTvRemote) {
             val ctx = binding.root.context
             binding.tvRemoteName.text = item.name
-            if (item.mode == RemoteMode.IR) {
-                binding.tvModeBadge.text = "IR"
-                binding.tvModeBadge.setBackgroundColor(ContextCompat.getColor(ctx, R.color.badge_ir_bg))
-                binding.tvModeBadge.setTextColor(ContextCompat.getColor(ctx, R.color.badge_ir_text))
-                val proto = item.irKeys.values.firstOrNull()?.protocol?.displayName ?: "IR"
-                binding.tvRemoteSubtitle.text = "${item.brand} • $proto (${item.irKeys.size} phím)"
-            } else {
-                binding.tvModeBadge.text = "Wi-Fi"
-                binding.tvModeBadge.setBackgroundColor(ContextCompat.getColor(ctx, R.color.badge_wifi_bg))
-                binding.tvModeBadge.setTextColor(ContextCompat.getColor(ctx, R.color.badge_wifi_text))
-                val proto = item.wifiProtocol?.displayName ?: "LAN"
-                val tokenStatus = if (!item.authToken.isNullOrBlank()) "Đã lưu khóa ghép đôi" else "Chưa lưu token"
-                binding.tvRemoteSubtitle.text = "${item.wifiHost}:${item.wifiPort ?: ""} • $proto • $tokenStatus"
+            when (item.mode) {
+                RemoteMode.IR -> {
+                    binding.tvModeBadge.text = "IR"
+                    binding.tvModeBadge.setBackgroundColor(ContextCompat.getColor(ctx, R.color.badge_ir_bg))
+                    binding.tvModeBadge.setTextColor(ContextCompat.getColor(ctx, R.color.badge_ir_text))
+                    val proto = item.irKeys.values.firstOrNull()?.protocol?.displayName ?: "IR"
+                    binding.tvRemoteSubtitle.text = "${item.brand} • $proto (${item.irKeys.size} phím)"
+                }
+                RemoteMode.HYBRID -> {
+                    binding.tvModeBadge.text = "Wi-Fi + IR"
+                    binding.tvModeBadge.setBackgroundColor(ContextCompat.getColor(ctx, R.color.badge_wifi_bg))
+                    binding.tvModeBadge.setTextColor(ContextCompat.getColor(ctx, R.color.badge_wifi_text))
+                    val proto = item.wifiProtocol?.displayName ?: "LAN"
+                    binding.tvRemoteSubtitle.text =
+                        "${item.wifiHost} • $proto + Hồng ngoại (${item.irKeys.size} phím)"
+                }
+                RemoteMode.WIFI -> {
+                    binding.tvModeBadge.text = "Wi-Fi"
+                    binding.tvModeBadge.setBackgroundColor(ContextCompat.getColor(ctx, R.color.badge_wifi_bg))
+                    binding.tvModeBadge.setTextColor(ContextCompat.getColor(ctx, R.color.badge_wifi_text))
+                    val proto = item.wifiProtocol?.displayName ?: "LAN"
+                    val tokenStatus = if (!item.authToken.isNullOrBlank()) "Đã lưu khóa ghép đôi" else "Chưa lưu token"
+                    binding.tvRemoteSubtitle.text = "${item.wifiHost}:${item.wifiPort ?: ""} • $proto • $tokenStatus"
+                }
             }
 
             binding.root.setOnClickListener { onOpen(item) }

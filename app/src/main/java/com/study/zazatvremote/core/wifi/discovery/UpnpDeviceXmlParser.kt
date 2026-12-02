@@ -43,17 +43,24 @@ object UpnpDeviceXmlParser {
         val modelName = firstTagText(root, "modelName")
 
         var renderingControlUrl: String? = null
+        var hasSonyIrcc = false
+        var hasPanasonicNrc = false
         val services = root.getElementsByTagNameNS("*", "service")
         val serviceNodes = if (services.length > 0) services else root.getElementsByTagName("service")
         for (i in 0 until serviceNodes.length) {
             val serviceEl = serviceNodes.item(i) as? Element ?: continue
             val serviceType = firstTagText(serviceEl, "serviceType")
-            if (serviceType.contains("RenderingControl", ignoreCase = true)) {
+            if (serviceType.contains("RenderingControl", ignoreCase = true) && renderingControlUrl == null) {
                 val rawControl = firstTagText(serviceEl, "controlURL")
                 if (rawControl.isNotEmpty()) {
-                    renderingControlUrl = resolveUrl(baseLocationUrl, rawControl)
-                    break
+                    renderingControlUrl = resolveSameHostUrlOrNull(baseLocationUrl, rawControl)
                 }
+            }
+            if (serviceType.contains("schemas-sony-com:service:IRCC", ignoreCase = true)) {
+                hasSonyIrcc = true
+            }
+            if (serviceType.contains("p00NetworkControl", ignoreCase = true)) {
+                hasPanasonicNrc = true
             }
         }
 
@@ -66,17 +73,37 @@ object UpnpDeviceXmlParser {
         val detectedProtocol = when {
             combinedMeta.contains("roku") || isRokuEcpTarget ->
                 WifiTvProtocol.ROKU_ECP
-            combinedMeta.contains("webos") || combinedMeta.contains("lg electronics") || combinedMeta.contains("lge") ->
+            combinedMeta.contains("webos") || combinedMeta.contains("lg electronics") ||
+                LG_WORD_REGEX.containsMatchIn(combinedMeta) ->
                 WifiTvProtocol.LG_WEBOS
             combinedMeta.contains("samsung") || combinedMeta.contains("tizen") ->
                 WifiTvProtocol.SAMSUNG_TIZEN
+            hasSonyIrcc || stHeader?.contains("schemas-sony-com:service:IRCC", ignoreCase = true) == true ->
+                WifiTvProtocol.SONY_BRAVIA_IRCC
+            hasPanasonicNrc || stHeader?.contains("p00NetworkControl", ignoreCase = true) == true ||
+                (combinedMeta.contains("panasonic") && baseUri?.port == 55000) ->
+                WifiTvProtocol.PANASONIC_VIERA
+            manufacturer.contains("amazon", ignoreCase = true) ||
+                combinedMeta.contains("fire tv") ||
+                modelName.uppercase(Locale.US).startsWith("AFT") ->
+                WifiTvProtocol.FIRE_TV_ADB
+            combinedMeta.contains("jointspace") ->
+                WifiTvProtocol.PHILIPS_JOINTSPACE
+            combinedMeta.contains("vizio") && combinedMeta.contains("smartcast") ->
+                WifiTvProtocol.VIZIO_SMARTCAST
             else -> WifiTvProtocol.DLNA_UPNP
         }
 
         val port = when (detectedProtocol) {
+            WifiTvProtocol.ANDROID_TV_REMOTE -> 6466
             WifiTvProtocol.SAMSUNG_TIZEN -> 8002
             WifiTvProtocol.LG_WEBOS -> 3000
             WifiTvProtocol.ROKU_ECP -> if (isRokuEcpTarget && (baseUri?.port ?: -1) > 0) baseUri!!.port else 8060
+            WifiTvProtocol.SONY_BRAVIA_IRCC -> 80
+            WifiTvProtocol.PANASONIC_VIERA -> 55000
+            WifiTvProtocol.PHILIPS_JOINTSPACE -> 1925
+            WifiTvProtocol.VIZIO_SMARTCAST -> 7345
+            WifiTvProtocol.FIRE_TV_ADB -> 5555
             WifiTvProtocol.DLNA_UPNP -> if ((baseUri?.port ?: -1) > 0) baseUri!!.port else 80
         }
 
@@ -114,4 +141,16 @@ object UpnpDeviceXmlParser {
         }
         return normalizedBase.resolve(safeRelative).toString()
     }
+
+    private fun resolveSameHostUrlOrNull(baseLocationUrl: String, controlUrl: String): String? = runCatching {
+        val resolved = resolveUrl(baseLocationUrl, controlUrl)
+        val baseUri = URI(baseLocationUrl.trim())
+        val resolvedUri = URI(resolved)
+        val scheme = resolvedUri.scheme?.lowercase(Locale.US)
+        if (scheme != "http" && scheme != "https") return null
+        if (!resolvedUri.host.equals(baseUri.host, ignoreCase = true)) return null
+        resolved
+    }.getOrNull()
+
+    private val LG_WORD_REGEX = Regex("(^|[^a-z0-9])(lg|lge)($|[^a-z0-9])")
 }

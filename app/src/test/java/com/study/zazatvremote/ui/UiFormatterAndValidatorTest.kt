@@ -87,4 +87,44 @@ class UiFormatterAndValidatorTest {
         assertTrue(errToast!!.contains("Âm lượng +"))
         assertTrue(errToast.contains("Không có mắt hồng ngoại"))
     }
+
+    @Test
+    fun smartConnectActionBuilder_prioritizesNearbyWifiAndAutoIrVerifyForMatchedBrand() {
+        val sonyEntry = com.study.zazatvremote.domain.model.MajorBrandCatalog.findById("sony")!!
+        val nearbySony = com.study.zazatvremote.core.wifi.discovery.DiscoveredWifiTv(
+            usn = "mdns:sony",
+            host = "192.168.1.68",
+            port = 6466,
+            friendlyName = "BRAVIA XR-55X90K",
+            manufacturer = "Sony",
+            modelName = "XR-55X90K",
+            protocol = WifiTvProtocol.ANDROID_TV_REMOTE,
+            locationUrl = null,
+            renderingControlUrl = "http://192.168.1.68:52323/upnp/control/render"
+        )
+
+        val badge = com.study.zazatvremote.ui.connect.SmartConnectActionBuilder.buildCardSubtitle(
+            entry = sonyEntry,
+            discoveredTvs = listOf(nearbySony),
+            irCodeSetCount = 68
+        )
+        assertTrue(badge.contains("1 TV gần"))
+
+        val optionsWithIr = com.study.zazatvremote.ui.connect.SmartConnectActionBuilder.buildOptionsForBrand(
+            entry = sonyEntry,
+            discoveredTvs = listOf(nearbySony),
+            hasIrHardware = true,
+            irCodeSetCount = 68
+        )
+        assertTrue(optionsWithIr.first() is com.study.zazatvremote.ui.connect.BrandConnectOption.ConnectNearbyWifi)
+        assertTrue(optionsWithIr.any { it is com.study.zazatvremote.ui.connect.BrandConnectOption.VerifyIrWithNearbyTv })
+        assertTrue(optionsWithIr.any { it is com.study.zazatvremote.ui.connect.BrandConnectOption.OpenBrandIrMatcher })
+        assertTrue(optionsWithIr.any { it is com.study.zazatvremote.ui.connect.BrandConnectOption.ManualWifiByIp })
+
+        val pinLog = TransportLogFormatter.format(
+            TvKey.HOME,
+            TransportResult.PairingPinRequired("Nhập mã 6 ký tự trên Android TV")
+        )
+        assertTrue(pinLog.contains("NHẬP MÃ PIN"))
+    }
 }
