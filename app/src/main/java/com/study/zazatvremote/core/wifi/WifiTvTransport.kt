@@ -10,6 +10,7 @@ import com.study.zazatvremote.core.wifi.driver.SamsungTizenDriver
 import com.study.zazatvremote.core.wifi.driver.SonyBraviaIrccDriver
 import com.study.zazatvremote.core.wifi.driver.VizioSmartCastDriver
 import com.study.zazatvremote.core.wifi.driver.WifiTvDriver
+import com.study.zazatvremote.core.wifi.driver.XiaomiMiTvDriver
 import com.study.zazatvremote.core.wifi.driver.androidtv.AndroidTvRemoteDriver
 import com.study.zazatvremote.core.wifi.driver.androidtv.AndroidTvSelfSignedCert
 import com.study.zazatvremote.domain.model.SavedTvRemote
@@ -84,6 +85,11 @@ class WifiTvTransport(
                     initialToken = remote.authToken,
                     baseClient = httpClient,
                     onTokenReceived = onTokenUpdated
+                )
+                WifiTvProtocol.XIAOMI_MITV_HTTP -> XiaomiMiTvDriver(
+                    host = host,
+                    port = port,
+                    client = httpClient
                 )
                 WifiTvProtocol.FIRE_TV_ADB -> FireTvAdbDriver(
                     host = host,

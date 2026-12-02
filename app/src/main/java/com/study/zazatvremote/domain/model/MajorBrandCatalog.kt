@@ -171,6 +171,37 @@ object MajorBrandCatalog {
             defaultWifiProtocol = WifiTvProtocol.ANDROID_TV_REMOTE,
             isOsPlatform = false,
             keywords = listOf("acer", "indkal")
+        ),
+        // Hàng 6 mở rộng phổ biến tại VN: Xiaomi | Casper | Hisense
+        MajorBrandEntry(
+            id = "xiaomi",
+            displayName = "Xiaomi",
+            shortBadge = "MI",
+            accentHex = "#FB923C",
+            irBrandId = "xiaomi",
+            defaultWifiProtocol = WifiTvProtocol.ANDROID_TV_REMOTE,
+            isOsPlatform = false,
+            keywords = listOf("xiaomi", "mi tv", "mitv", "redmi", "mibox", "mi box")
+        ),
+        MajorBrandEntry(
+            id = "casper",
+            displayName = "Casper",
+            shortBadge = "CAS",
+            accentHex = "#38BDF8",
+            irBrandId = "casper",
+            defaultWifiProtocol = WifiTvProtocol.ANDROID_TV_REMOTE,
+            isOsPlatform = false,
+            keywords = listOf("casper")
+        ),
+        MajorBrandEntry(
+            id = "hisense",
+            displayName = "Hisense",
+            shortBadge = "HIS",
+            accentHex = "#34D399",
+            irBrandId = "hisense",
+            defaultWifiProtocol = WifiTvProtocol.ANDROID_TV_REMOTE,
+            isOsPlatform = false,
+            keywords = listOf("hisense", "vidaa")
         )
     )
 
@@ -200,6 +231,7 @@ object MajorBrandCatalog {
             WifiTvProtocol.PANASONIC_VIERA -> matched.add("panasonic")
             WifiTvProtocol.PHILIPS_JOINTSPACE -> matched.add("philips")
             WifiTvProtocol.VIZIO_SMARTCAST -> matched.add("vizio")
+            WifiTvProtocol.XIAOMI_MITV_HTTP -> matched.add("xiaomi")
             WifiTvProtocol.FIRE_TV_ADB -> matched.add("fire_tv")
             WifiTvProtocol.DLNA_UPNP -> Unit
         }

@@ -67,7 +67,7 @@ object SharpEncoder {
 }
 
 object RcaEncoder {
-    private const val CARRIER_HZ = 56000
+    private const val DEFAULT_CARRIER_HZ = 56000
     private const val HEADER_MARK = 4000
     private const val HEADER_SPACE = 4000
     private const val BIT_MARK = 500
@@ -75,27 +75,35 @@ object RcaEncoder {
     private const val ONE_SPACE = 2000
     private const val TRAILER_SPACE = 8000
 
-    fun encode(address: Int, command: Int): IrSignal {
+    fun encode(
+        address: Int,
+        command: Int,
+        carrierHz: Int = DEFAULT_CARRIER_HZ,
+        repeatFrames: Int = 1
+    ): IrSignal {
         val addr4 = address and 0x0F
         val cmd8 = command and 0xFF
         val payload12 = (addr4 shl 8) or cmd8
         val inv12 = payload12.inv() and 0xFFF
         val frame24 = (payload12 shl 12) or inv12
 
-        val pulses = IntArray(52)
-        pulses[0] = HEADER_MARK
-        pulses[1] = HEADER_SPACE
-        var idx = 2
-        for (bit in 23 downTo 0) {
+        val frames = repeatFrames.coerceIn(1, 3)
+        val pulses = IntArray(52 * frames)
+        var idx = 0
+        repeat(frames) {
+            pulses[idx++] = HEADER_MARK
+            pulses[idx++] = HEADER_SPACE
+            for (bit in 23 downTo 0) {
+                pulses[idx++] = BIT_MARK
+                pulses[idx++] = if (((frame24 ushr bit) and 1) == 1) ONE_SPACE else ZERO_SPACE
+            }
             pulses[idx++] = BIT_MARK
-            pulses[idx++] = if (((frame24 ushr bit) and 1) == 1) ONE_SPACE else ZERO_SPACE
+            pulses[idx++] = TRAILER_SPACE
         }
-        pulses[idx++] = BIT_MARK
-        pulses[idx] = TRAILER_SPACE
         return IrSignal(
-            CARRIER_HZ,
+            carrierHz,
             pulses,
-            "IR RCA 56kHz [addr=0x${addr4.toString(16).uppercase()}, cmd=0x${cmd8.toString(16).uppercase()}, 52 xung]"
+            "IR RCA ${carrierHz / 1000}kHz [addr=0x${addr4.toString(16).uppercase()}, cmd=0x${cmd8.toString(16).uppercase()}, ${pulses.size} xung]"
         )
     }
 }

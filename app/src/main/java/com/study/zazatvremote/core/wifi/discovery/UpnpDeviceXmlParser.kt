@@ -103,6 +103,7 @@ object UpnpDeviceXmlParser {
             WifiTvProtocol.PANASONIC_VIERA -> 55000
             WifiTvProtocol.PHILIPS_JOINTSPACE -> 1925
             WifiTvProtocol.VIZIO_SMARTCAST -> 7345
+            WifiTvProtocol.XIAOMI_MITV_HTTP -> 6095
             WifiTvProtocol.FIRE_TV_ADB -> 5555
             WifiTvProtocol.DLNA_UPNP -> if ((baseUri?.port ?: -1) > 0) baseUri!!.port else 80
         }

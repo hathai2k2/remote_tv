@@ -28,6 +28,7 @@ data class DiscoveredWifiTv(
                 WifiTvProtocol.PANASONIC_VIERA -> "Panasonic"
                 WifiTvProtocol.PHILIPS_JOINTSPACE -> "Philips"
                 WifiTvProtocol.VIZIO_SMARTCAST -> "Vizio"
+                WifiTvProtocol.XIAOMI_MITV_HTTP -> "Xiaomi"
                 WifiTvProtocol.FIRE_TV_ADB -> "Fire TV"
                 WifiTvProtocol.DLNA_UPNP -> "DLNA TV"
             }

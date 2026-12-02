@@ -396,6 +396,37 @@ class NewWifiDriversTest {
         }
     }
 
+    @Test
+    fun xiaomiMiTvHttpDriver_sendsPatchWallKeyeventAndRejectsUnsupportedDigitsCleanly() = runBlocking {
+        ServerSocket(0, 5, InetAddress.getByName("127.0.0.1")).use { srv ->
+            val paths = CopyOnWriteArrayList<String>()
+            val t = thread {
+                repeat(2) {
+                    srv.accept().use { s ->
+                        val req = readHttpRequest(s)
+                        paths.add(req.path)
+                        val json = """{"status":0,"msg":"success"}""".toByteArray()
+                        s.getOutputStream().write(
+                            ("HTTP/1.1 200 OK\r\nContent-Length: ${json.size}\r\nConnection: close\r\n\r\n").toByteArray() + json
+                        )
+                    }
+                }
+            }
+            val xm = com.study.zazatvremote.core.wifi.driver.XiaomiMiTvDriver("127.0.0.1", srv.localPort, OkHttpClient())
+            assertTrue(xm.sendKey(TvKey.VOL_UP) is TransportResult.Success)
+            assertTrue(xm.sendKey(TvKey.DPAD_CENTER) is TransportResult.Success)
+            assertTrue(xm.sendKey(TvKey.NUM_5) is TransportResult.UnsupportedKey)
+            t.join(2000)
+            assertEquals(
+                listOf(
+                    "/controller?action=keyevent&keycode=volumeup",
+                    "/controller?action=keyevent&keycode=enter"
+                ),
+                paths
+            )
+        }
+    }
+
     private data class RawHttpReq(val path: String, val headers: Map<String, String>, val body: String)
 
     private fun readHttpRequest(sock: java.net.Socket): RawHttpReq {

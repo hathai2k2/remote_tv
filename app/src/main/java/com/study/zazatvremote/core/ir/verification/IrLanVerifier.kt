@@ -118,6 +118,27 @@ class IrLanVerifier(httpClient: OkHttpClient) {
             }
         }
 
+        if (tv.protocol == WifiTvProtocol.XIAOMI_MITV_HTTP && session.currentCandidate.keys.containsKey(TvKey.VOL_UP)) {
+            val volBefore = queryXiaomiVolume(tv.host, tv.port)
+            if (volBefore != null) {
+                val txRes = session.transmitTestKey(TvKey.VOL_UP, transmitter)
+                if (txRes !is TransportResult.Success) {
+                    return@withContext IrAutoVerifyOutcome.IrHardwareMissing("Không phát được tia IR thử")
+                }
+                delay(settleDelayMs)
+                val volAfter = queryXiaomiVolume(tv.host, tv.port)
+                if (volAfter != null && volAfter != volBefore) {
+                    return@withContext IrAutoVerifyOutcome.ConfirmedMatch(
+                        candidateIndex = session.currentIndex,
+                        detail = "ĐÃ KHỚP TỰ ĐỘNG: Bộ mã #${session.currentIndex + 1} đổi âm lượng Xiaomi TV ($volBefore -> $volAfter)!"
+                    )
+                }
+                return@withContext IrAutoVerifyOutcome.NoStateChange(
+                    "Bộ mã #${session.currentIndex + 1} chưa làm đổi âm lượng Xiaomi TV."
+                )
+            }
+        }
+
         val fallbackKey = listOf(TvKey.VOL_UP, TvKey.MUTE, TvKey.POWER)
             .firstOrNull { session.currentCandidate.keys.containsKey(it) }
             ?: TvKey.POWER
@@ -215,6 +236,17 @@ class IrLanVerifier(httpClient: OkHttpClient) {
         }
     }
 
+    private fun queryXiaomiVolume(host: String, port: Int): Int? = runCatching {
+        val req = Request.Builder()
+            .url("http://$host:$port/general?action=getVolume")
+            .get()
+            .build()
+        probeClient.newCall(req).execute().use { resp ->
+            val body = readBoundedUtf8(resp) ?: return null
+            XIAOMI_VOL_REGEX.find(body)?.groupValues?.getOrNull(1)?.toIntOrNull()
+        }
+    }.getOrNull()
+
     private fun readBoundedUtf8(resp: Response): String? {
         if (!resp.isSuccessful) return null
         val source = resp.body?.source() ?: return null
@@ -234,5 +266,6 @@ class IrLanVerifier(httpClient: OkHttpClient) {
         private const val MAX_PROBE_BYTES = 65_536L
         private val XML_MEDIA_TYPE = "text/xml; charset=\"utf-8\"".toMediaType()
         private val ROKU_POWER_REGEX = Regex("<power-mode>([^<]+)</power-mode>", RegexOption.IGNORE_CASE)
+        private val XIAOMI_VOL_REGEX = Regex("\"(?:volumeline|volume)\"\\s*:\\s*(\\d+)", RegexOption.IGNORE_CASE)
     }
 }

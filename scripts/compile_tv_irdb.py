@@ -52,6 +52,8 @@ VALID_PROTOCOLS = {
     "JVC",
     "SHARP",
     "RCA",
+    "RCA_38",
+    "XIAOMI",
     "PRONTO_HEX",
     "RAW",
 }
@@ -215,11 +217,13 @@ def slugify_brand(raw: str) -> Tuple[str, str]:
     return slug, display
 
 
-def map_key_name(raw_name: str) -> Optional[str]:
+def map_key_name(raw_name: str, allow_open_power: bool = False) -> Optional[str]:
     s = re.sub(r"[^a-z0-9+_-]+", "_", raw_name.strip().lower()).strip("_")
     if s.startswith("key_"):
         s = s[4:]
-    s = re.sub(r"_r$", "", s)
+    s = re.sub(r"_(r|tcl)$", "", s)
+    if allow_open_power and s == "open":
+        return "POWER"
     if not s or "pip" in s or "discrete" in s or "power_off" in s or "power_on" in s:
         if s in ("power_on", "pwr_on"):
             return None
@@ -245,9 +249,9 @@ def map_key_name(raw_name: str) -> Optional[str]:
         return "POWER"
     if s in ("mute", "muting", "volume_mute", "volume_mute_toggle", "vol_mute", "audio_mute"):
         return "MUTE"
-    if s in ("vol+", "vol_up", "volume_up", "volume+", "vol_plus", "volumeup", "volup", "right_vol+", "vol_up_page_up"):
+    if s in ("vol+", "vol_up", "volume_up", "volume+", "vol_plus", "volumeup", "volup", "right_vol+", "vol_up_page_up", "vol_more", "vma"):
         return "VOL_UP"
-    if s in ("vol-", "vol_dn", "vol_down", "volume_down", "volume-", "vol_minus", "volumedown", "voldown"):
+    if s in ("vol-", "vol_dn", "vol_down", "volume_down", "volume-", "vol_minus", "volumedown", "voldown", "vol_less", "vme"):
         return "VOL_DOWN"
     if s in ("ch+", "ch_up", "ch_next", "channel_up", "channel+", "prog+", "prog_up", "program_up", "p+", "chup", "chan_up", "channelup", "ch_page_up"):
         return "CH_UP"
@@ -255,7 +259,7 @@ def map_key_name(raw_name: str) -> Optional[str]:
         return "CH_DOWN"
     if s in ("source", "input", "tv_av", "av", "input_select", "input_select_scroll", "tv_video", "video", "ext", "hdmi", "aux", "av_tv"):
         return "SOURCE"
-    if s in ("up", "cursor_up", "dpad_up", "nav_up", "dir_up", "arrow_up"):
+    if s in ("up", "cursor_up", "dpad_up", "nav_up", "dir_up", "arrow_up", "high"):
         return "DPAD_UP"
     if s in ("down", "dn", "cursor_down", "dpad_down", "nav_down", "dir_down", "arrow_down"):
         return "DPAD_DOWN"
@@ -267,9 +271,9 @@ def map_key_name(raw_name: str) -> Optional[str]:
         return "DPAD_CENTER"
     if s in ("back", "return", "prev_ch", "channel_previous", "last", "recall", "prev", "again", "previous", "last_ch", "q_view"):
         return "BACK"
-    if s in ("home", "smart", "smart_hub", "hub", "portal", "internet", "apps"):
+    if s in ("home", "smart", "smart_hub", "hub", "portal", "internet", "apps", "homee", "mi"):
         return "HOME"
-    if s in ("menu", "setup", "settings", "main_menu", "system_menu", "options", "tools"):
+    if s in ("menu", "setup", "settings", "main_menu", "system_menu", "options", "tools", "more", "hamberg", "op"):
         return "MENU"
     if s in ("exit", "cancel", "clear", "quit", "end"):
         return "EXIT"
@@ -552,7 +556,7 @@ def ingest_probonopd_irdb(src_dir: Path, brands: Dict[str, dict]) -> None:
             ].append((label, keys, 50))
 
 
-def parse_flipper_ir_keys(ir_path: Path) -> Dict[str, dict]:
+def parse_flipper_ir_keys(ir_path: Path, allow_open_power: bool = False) -> Dict[str, dict]:
     if not ir_path.exists():
         return {}
     text = ir_path.read_text(encoding="utf-8", errors="ignore")
@@ -565,7 +569,7 @@ def parse_flipper_ir_keys(ir_path: Path) -> Dict[str, dict]:
         line = line.strip()
         if line.startswith("#"):
             if "name" in current:
-                tv_key = map_key_name(current["name"])
+                tv_key = map_key_name(current["name"], allow_open_power=allow_open_power)
                 if tv_key and tv_key not in keys:
                     spec = map_flipper_signal(current)
                     if spec:
@@ -1030,6 +1034,252 @@ def ingest_streaming_platform_ir(src_dir: Path, brands: Dict[str, dict]) -> None
                 entry["candidates"].append((f"{model} ({proto_label})", keys, weight))
 
 
+def ingest_tcl_and_xiaomi_deep(src_dir: Path, brands: Dict[str, dict]) -> None:
+    """
+    Bổ sung chuyên sâu đầy đủ các thế hệ mã hồng ngoại thực tế cho TCL và Xiaomi / Redmi TV:
+    - Xiaomi 20-bit 4-ary (XIAOMI 37.9kHz) bản Quốc tế / Việt Nam 26 phím, bản PatchWall, Mi TV 1/2/3/4/4S/P1/Q1/A2/A Pro,
+      Redmi Smart TV / Redmi Max (MStar 0x00, 0x04, Realtek 0x80, Changhong 0x40, Skyworth 0x0E, Fire F2 0x027D, TCL Panel RCA_38, DVB RC6).
+    - TCL RCA-38 (38kHz lặp 2 khung cho Google TV / Android TV RC902V / RC802V / RC802N / C645 / C745 / P735 / EP640 / S6500),
+      TCL Roku TV (0xEAC7, 0x57E3), TCL Realtek/MStar/Changhong/Skyworth, và kho file chụp thực tế Flipper/Thomson/FFALCON.
+    """
+    # 1. Bộ mã gốc Xiaomi 20-bit 4-ary (XIAOMI) - Full 26 phím
+    xm_global_26 = {
+        "POWER": {"protocol": "XIAOMI", "address": 0x3C, "command": 0xCC},
+        "SOURCE": {"protocol": "XIAOMI", "address": 0x86, "command": 0x01},
+        "MUTE": {"protocol": "XIAOMI", "address": 0x86, "command": 0xA1},
+        "VOL_UP": {"protocol": "XIAOMI", "address": 0x86, "command": 0x0E},
+        "VOL_DOWN": {"protocol": "XIAOMI", "address": 0x86, "command": 0x0F},
+        "CH_UP": {"protocol": "XIAOMI", "address": 0x86, "command": 0xAA},
+        "CH_DOWN": {"protocol": "XIAOMI", "address": 0x86, "command": 0xAB},
+        "DPAD_UP": {"protocol": "XIAOMI", "address": 0x86, "command": 0x05},
+        "DPAD_DOWN": {"protocol": "XIAOMI", "address": 0x86, "command": 0x06},
+        "DPAD_LEFT": {"protocol": "XIAOMI", "address": 0x86, "command": 0x0B},
+        "DPAD_RIGHT": {"protocol": "XIAOMI", "address": 0x86, "command": 0x0C},
+        "DPAD_CENTER": {"protocol": "XIAOMI", "address": 0x86, "command": 0x0D},
+        "BACK": {"protocol": "XIAOMI", "address": 0x86, "command": 0x07},
+        "HOME": {"protocol": "XIAOMI", "address": 0x86, "command": 0x08},
+        "MENU": {"protocol": "XIAOMI", "address": 0x86, "command": 0xA4},
+        "EXIT": {"protocol": "XIAOMI", "address": 0x86, "command": 0xA2},
+        "NUM_0": {"protocol": "XIAOMI", "address": 0x86, "command": 0xCA},
+        "NUM_1": {"protocol": "XIAOMI", "address": 0x86, "command": 0xC1},
+        "NUM_2": {"protocol": "XIAOMI", "address": 0x86, "command": 0xC2},
+        "NUM_3": {"protocol": "XIAOMI", "address": 0x86, "command": 0xC3},
+        "NUM_4": {"protocol": "XIAOMI", "address": 0x86, "command": 0xC4},
+        "NUM_5": {"protocol": "XIAOMI", "address": 0x86, "command": 0xC5},
+        "NUM_6": {"protocol": "XIAOMI", "address": 0x86, "command": 0xC6},
+        "NUM_7": {"protocol": "XIAOMI", "address": 0x86, "command": 0xC7},
+        "NUM_8": {"protocol": "XIAOMI", "address": 0x86, "command": 0xC8},
+        "NUM_9": {"protocol": "XIAOMI", "address": 0x86, "command": 0xC9},
+    }
+    xm_patchwall = dict(xm_global_26)
+    xm_patchwall["MENU"] = {"protocol": "XIAOMI", "address": 0x86, "command": 0x04}
+
+    xm_gen1_vol0a = dict(xm_patchwall)
+    xm_gen1_vol0a["VOL_UP"] = {"protocol": "XIAOMI", "address": 0x86, "command": 0x0A}
+
+    xm_power_86 = dict(xm_patchwall)
+    xm_power_86["POWER"] = {"protocol": "XIAOMI", "address": 0x86, "command": 0x03}
+
+    # Các bảng chassis OEM thực tế dùng trên Xiaomi / Redmi TV & TCL
+    mstar_00 = build_nec_chassis_keys(
+        "NEC", 0x00, None,
+        {
+            "POWER": 0x45, "SOURCE": 0x47, "MUTE": 0x46,
+            "VOL_UP": 0x15, "VOL_DOWN": 0x07, "CH_UP": 0x09, "CH_DOWN": 0x44,
+            "DPAD_UP": 0x40, "DPAD_DOWN": 0x19, "DPAD_LEFT": 0x0D, "DPAD_RIGHT": 0x0C, "DPAD_CENTER": 0x18,
+            "BACK": 0x1C, "HOME": 0x43, "MENU": 0x04, "EXIT": 0x1D,
+            "NUM_0": 0x08, "NUM_1": 0x16, "NUM_2": 0x1E, "NUM_3": 0x5E, "NUM_4": 0x0A,
+            "NUM_5": 0x1B, "NUM_6": 0x5A, "NUM_7": 0x42, "NUM_8": 0x52, "NUM_9": 0x4A,
+        },
+    )
+    mstar_04 = build_nec_chassis_keys(
+        "NEC", 0x04, None,
+        {
+            "POWER": 0x08, "SOURCE": 0x0B, "MUTE": 0x09,
+            "VOL_UP": 0x02, "VOL_DOWN": 0x03, "CH_UP": 0x00, "CH_DOWN": 0x01,
+            "DPAD_UP": 0x40, "DPAD_DOWN": 0x41, "DPAD_LEFT": 0x07, "DPAD_RIGHT": 0x06, "DPAD_CENTER": 0x44,
+            "BACK": 0x28, "HOME": 0x7C, "MENU": 0x43, "EXIT": 0x5B,
+            "NUM_0": 0x10, "NUM_1": 0x11, "NUM_2": 0x12, "NUM_3": 0x13, "NUM_4": 0x14,
+            "NUM_5": 0x15, "NUM_6": 0x16, "NUM_7": 0x17, "NUM_8": 0x18, "NUM_9": 0x19,
+        },
+    )
+    realtek_80 = build_nec_chassis_keys(
+        "NEC", 0x80, None,
+        {
+            "POWER": 0x12, "SOURCE": 0x01, "MUTE": 0x10,
+            "VOL_UP": 0x1A, "VOL_DOWN": 0x1E, "CH_UP": 0x1B, "CH_DOWN": 0x1F,
+            "DPAD_UP": 0x05, "DPAD_DOWN": 0x06, "DPAD_LEFT": 0x07, "DPAD_RIGHT": 0x08, "DPAD_CENTER": 0x09,
+            "BACK": 0x0A, "HOME": 0x11, "MENU": 0x04, "EXIT": 0x1D,
+            "NUM_0": 0x00, "NUM_1": 0x21, "NUM_2": 0x22, "NUM_3": 0x23, "NUM_4": 0x24,
+            "NUM_5": 0x25, "NUM_6": 0x26, "NUM_7": 0x27, "NUM_8": 0x28, "NUM_9": 0x29,
+        },
+    )
+    changhong_40 = build_nec_chassis_keys(
+        "NEC", 0x40, None,
+        {
+            "POWER": 0x12, "SOURCE": 0x0B, "MUTE": 0x10,
+            "VOL_UP": 0x1A, "VOL_DOWN": 0x1E, "CH_UP": 0x1B, "CH_DOWN": 0x1F,
+            "DPAD_UP": 0x19, "DPAD_DOWN": 0x1D, "DPAD_LEFT": 0x46, "DPAD_RIGHT": 0x47, "DPAD_CENTER": 0x0D,
+            "BACK": 0x48, "HOME": 0x54, "MENU": 0x14, "EXIT": 0x1C,
+            "NUM_0": 0x00, "NUM_1": 0x01, "NUM_2": 0x02, "NUM_3": 0x03, "NUM_4": 0x04,
+            "NUM_5": 0x05, "NUM_6": 0x06, "NUM_7": 0x07, "NUM_8": 0x08, "NUM_9": 0x09,
+        },
+    )
+    skyworth_0e = build_nec_chassis_keys(
+        "NECX", 0x0E, 0x0E,
+        {
+            "POWER": 0x0C, "SOURCE": 0x0F, "MUTE": 0x0D,
+            "VOL_UP": 0x10, "VOL_DOWN": 0x11, "CH_UP": 0x20, "CH_DOWN": 0x21,
+            "DPAD_UP": 0x42, "DPAD_DOWN": 0x43, "DPAD_LEFT": 0x44, "DPAD_RIGHT": 0x45, "DPAD_CENTER": 0x46,
+            "BACK": 0x47, "HOME": 0x54, "MENU": 0x3B, "EXIT": 0x48,
+            "NUM_0": 0x00, "NUM_1": 0x01, "NUM_2": 0x02, "NUM_3": 0x03, "NUM_4": 0x04,
+            "NUM_5": 0x05, "NUM_6": 0x06, "NUM_7": 0x07, "NUM_8": 0x08, "NUM_9": 0x09,
+        },
+    )
+
+    # 2. Bộ mã chuẩn TCL RCA-38 (38kHz lặp 2 khung) cho các dòng TCL Google TV / Android TV đời mới
+    def build_rca38_map(overrides: Dict[str, int]) -> Dict[str, dict]:
+        base = {
+            "POWER": 0x2A, "SOURCE": 0xA3, "MUTE": 0x3F,
+            "VOL_UP": 0x2F, "VOL_DOWN": 0x2E, "CH_UP": 0x2D, "CH_DOWN": 0x2C,
+            "DPAD_UP": 0x59, "DPAD_DOWN": 0x58, "DPAD_LEFT": 0x56, "DPAD_RIGHT": 0x57, "DPAD_CENTER": 0xF4,
+            "BACK": 0x27, "HOME": 0xF7, "MENU": 0xEC, "EXIT": 0x06,
+            "NUM_0": 0x30, "NUM_1": 0x31, "NUM_2": 0x32, "NUM_3": 0x33, "NUM_4": 0x34,
+            "NUM_5": 0x35, "NUM_6": 0x36, "NUM_7": 0x37, "NUM_8": 0x38, "NUM_9": 0x39,
+        }
+        base.update(overrides)
+        return {k: {"protocol": "RCA_38", "address": 0x0F, "command": c} for k, c in base.items()}
+
+    tcl_rc902v_38 = build_rca38_map({})
+    tcl_rc802n_38 = build_rca38_map({"HOME": 0x08, "MENU": 0xCF, "BACK": 0xE2, "EXIT": 0xE3, "SOURCE": 0x13})
+    tcl_ep640_b8_38 = build_rca38_map({"POWER": 0xB8, "SOURCE": 0x3A, "HOME": 0xEF})
+    tcl_ep640_wake_38 = build_rca38_map({"POWER": 0x31, "SOURCE": 0xB7, "NUM_1": 0xB1})
+    tcl_eu_thomson_38 = build_rca38_map({"HOME": 0xEE, "MENU": 0x08, "BACK": 0x27})
+
+    tcl_roku_57e3 = {
+        "POWER": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x17},
+        "MUTE": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x20},
+        "VOL_UP": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x0F},
+        "VOL_DOWN": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x10},
+        "DPAD_UP": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x19},
+        "DPAD_DOWN": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x33},
+        "DPAD_LEFT": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x1E},
+        "DPAD_RIGHT": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x2D},
+        "DPAD_CENTER": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x2A},
+        "BACK": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x66},
+        "HOME": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x03},
+        "MENU": {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x61},
+    }
+    tcl_roku_57e3_alt = dict(tcl_roku_57e3)
+    tcl_roku_57e3_alt["POWER"] = {"protocol": "NEC_EXT", "address": 0x57, "subdevice": 0xE3, "command": 0x18}
+
+    xm_fire_f2 = {
+        "POWER": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x46},
+        "HOME": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x9F},
+        "MENU": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x45},
+        "BACK": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x0D},
+        "VOL_UP": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x0C},
+        "VOL_DOWN": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x19},
+        "MUTE": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x4C},
+        "DPAD_UP": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x48},
+        "DPAD_DOWN": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x4D},
+        "DPAD_LEFT": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x4E},
+        "DPAD_RIGHT": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x49},
+        "DPAD_CENTER": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x4A},
+        "CH_UP": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x0F},
+        "CH_DOWN": {"protocol": "NEC_EXT", "address": 0x02, "subdevice": 0x7D, "command": 0x5A},
+    }
+    xm_eu_rc6 = {
+        "POWER": {"protocol": "RC6", "address": 0, "command": 0x0C},
+        "SOURCE": {"protocol": "RC6", "address": 0, "command": 0x38},
+        "MUTE": {"protocol": "RC6", "address": 0, "command": 0x0D},
+        "VOL_UP": {"protocol": "RC6", "address": 0, "command": 0x10},
+        "VOL_DOWN": {"protocol": "RC6", "address": 0, "command": 0x11},
+        "CH_UP": {"protocol": "RC6", "address": 0, "command": 0x20},
+        "CH_DOWN": {"protocol": "RC6", "address": 0, "command": 0x21},
+        "DPAD_UP": {"protocol": "RC6", "address": 0, "command": 0x58},
+        "DPAD_DOWN": {"protocol": "RC6", "address": 0, "command": 0x59},
+        "DPAD_LEFT": {"protocol": "RC6", "address": 0, "command": 0x5A},
+        "DPAD_RIGHT": {"protocol": "RC6", "address": 0, "command": 0x5B},
+        "DPAD_CENTER": {"protocol": "RC6", "address": 0, "command": 0x5C},
+        "BACK": {"protocol": "RC6", "address": 0, "command": 0x0A},
+        "HOME": {"protocol": "RC6", "address": 0, "command": 0x54},
+        "MENU": {"protocol": "RC6", "address": 0, "command": 0x40},
+    }
+
+    xm_entry = brands.setdefault("xiaomi", {"brandId": "xiaomi", "brandName": "Xiaomi", "candidates": []})
+    for lbl, kmap, w in [
+        ("Xiaomi Mi TV 4S / P1 / Q1 / A2 / A Pro (XIAOMI 20-bit)", xm_global_26, 110),
+        ("Xiaomi Mi TV PatchWall / Mi TV 3/4/5 (XIAOMI 20-bit)", xm_patchwall, 108),
+        ("Xiaomi Mi TV 1/2 / Mi Box Classic (XIAOMI Vol 0x0A)", xm_gen1_vol0a, 105),
+        ("Xiaomi / Redmi Smart TV Power 0x86 (XIAOMI 20-bit)", xm_power_86, 102),
+        ("Redmi Smart TV A-Series MStar (NEC 0x00)", mstar_00, 95),
+        ("Xiaomi / Redmi TV MStar 0x04 (NEC 0x04)", mstar_04, 94),
+        ("Xiaomi / Redmi Max Changhong OEM (NEC 0x40)", changhong_40, 93),
+        ("Xiaomi / Skyworth Panel TV (NECx 0x0E)", skyworth_0e, 92),
+        ("Xiaomi TV F2 Series Fire Edition (NEC_EXT 0x027D)", xm_fire_f2, 91),
+        ("Xiaomi Mi TV 4A TCL Panel OEM (RCA_38 38kHz)", tcl_rc902v_38, 90),
+        ("Xiaomi Mi TV P1 / Q2 Europe DVB (RC6)", xm_eu_rc6, 88),
+    ]:
+        xm_entry["candidates"].append((lbl, kmap, w))
+
+    # Nạp thêm các file .ir chụp thực tế của Xiaomi (TVs, Streaming_Devices, Box, _Converted_)
+    xm_extra_globs = [
+        "Flipper-IRDB-main/TVs/Xiaomi/*.ir",
+        "Flipper-IRDB-main/Streaming_Devices/Xiaomi/*.ir",
+        "Flipper-IRDB-main/_Converted_/IR_Plus/X/XIAOMI/*.ir",
+        "flipper-official-irdb/database/categories/Box/Xiaomi/*/*.ir",
+    ]
+    for g in xm_extra_globs:
+        for ir_path in sorted(src_dir.glob(g)):
+            keys = parse_flipper_ir_keys(ir_path, allow_open_power=True)
+            if "POWER" in keys and len(keys) >= 5:
+                model = ir_path.stem.replace("_", " ").strip()
+                proto_label = dominant_protocol(keys)
+                xm_entry["candidates"].append((f"Xiaomi {model} ({proto_label})", keys, 78))
+
+    tcl_entry = brands.setdefault("tcl", {"brandId": "tcl", "brandName": "TCL", "candidates": []})
+    for lbl, kmap, w in [
+        ("TCL Google TV RC902V / RC802V / C645 / P735 (RCA_38 38kHz)", tcl_rc902v_38, 115),
+        ("TCL Android TV RC802N / RC3100L / P615 (RCA_38 38kHz)", tcl_rc802n_38, 112),
+        ("TCL EP640 / S6500 / A325 Smart TV (RCA_38 Power 0xB8)", tcl_ep640_b8_38, 108),
+        ("TCL EP640 / S6500 Wake Standby (RCA_38 Power 0x31)", tcl_ep640_wake_38, 106),
+        ("TCL / Thomson EU Smart TV (RCA_38 Home 0xEE)", tcl_eu_thomson_38, 104),
+        ("TCL Realtek Google TV (NEC 0x80)", realtek_80, 98),
+        ("TCL LED / Smart TV MStar (NEC 0x00)", mstar_00, 96),
+        ("TCL OEM Panel Skyworth (NECx 0x0E)", skyworth_0e, 94),
+        ("TCL Roku TV Alternate 0x57E3 (NEC_EXT)", tcl_roku_57e3, 93),
+        ("TCL Roku TV 0x57E3 Power 0x18 (NEC_EXT)", tcl_roku_57e3_alt, 92),
+    ]:
+        tcl_entry["candidates"].append((lbl, kmap, w))
+
+    tcl_extra_globs = [
+        "Flipper-IRDB-main/TVs/TCL/*.ir",
+        "Flipper-IRDB-main/_Converted_/IR_Plus/T/TCL/*.ir",
+        "Flipper-IRDB-main/TVs/Ffalcon/*.ir",
+        "Flipper-IRDB-main/TVs/Thomson/*.ir",
+        "Flipper-IRDB-main/_Converted_/IR_Plus/T/THOMSON/*.ir",
+        "Flipper-IRDB-main/_Converted_/CSV/T/Thomson/*/*.ir",
+        "flipper-official-irdb/database/categories/TVs/Thomson/*/*.ir",
+    ]
+    for g in tcl_extra_globs:
+        for ir_path in sorted(src_dir.glob(g)):
+            if NON_TV_MODEL_REGEX.search(ir_path.stem):
+                continue
+            keys = parse_flipper_ir_keys(ir_path)
+            if "POWER" in keys and len(keys) >= 5:
+                model = ir_path.stem.replace("_", " ").strip()
+                proto_label = dominant_protocol(keys)
+                tcl_entry["candidates"].append((f"TCL / {model} ({proto_label})", keys, 74))
+                # Với bản chụp RCA 56kHz của TCL/FFALCON/Thomson, tạo thêm bản song sinh RCA_38 38kHz thực tế
+                if proto_label == "RCA":
+                    rca38_clone = {
+                        k: (dict(v, protocol="RCA_38") if v.get("protocol") == "RCA" else v)
+                        for k, v in keys.items()
+                    }
+                    tcl_entry["candidates"].append((f"TCL {model} (RCA_38 38kHz)", rca38_clone, 79))
+
+
 def compile_database(src_dir: Path) -> Tuple[int, int]:
     brands: Dict[str, dict] = {}
     ingest_legacy_json(brands)
@@ -1041,12 +1291,14 @@ def compile_database(src_dir: Path) -> Tuple[int, int]:
     ingest_flipper_irdb(src_dir / "UberFlipper" / "TVs", brands, weight=60)
     ingest_lirc_xml(src_dir, brands)
     ingest_streaming_platform_ir(src_dir, brands)
+    ingest_tcl_and_xiaomi_deep(src_dir, brands)
 
     # Kế thừa các họ mã OEM thực tế từ tập đoàn mẹ cho các thương hiệu con phổ biến tại VN (trọng số thấp hơn mã gốc)
     oem_links = [
         ("coocaa", "Coocaa", ["skyworth"]),
         ("aqua", "Aqua", ["haier", "sanyo"]),
         ("iffalcon", "iFFALCON", ["tcl"]),
+        ("tcl", "TCL", ["thomson", "ffalcon"]),
         ("casper", "Casper", ["changhong", "hisense"]),
         ("lg", "LG", ["goldstar"]),
     ]

@@ -92,6 +92,7 @@ class NearbyTvMerger {
             WifiTvProtocol.SONY_BRAVIA_IRCC -> 90
             WifiTvProtocol.PANASONIC_VIERA -> 88
             WifiTvProtocol.PHILIPS_JOINTSPACE -> 88
+            WifiTvProtocol.XIAOMI_MITV_HTTP -> 87
             WifiTvProtocol.FIRE_TV_ADB -> 85
             WifiTvProtocol.DLNA_UPNP -> 20
         }

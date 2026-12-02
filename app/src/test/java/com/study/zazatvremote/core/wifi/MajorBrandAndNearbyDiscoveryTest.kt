@@ -17,17 +17,31 @@ class MajorBrandAndNearbyDiscoveryTest {
     @Test
     fun majorBrandCatalog_hasExact15FeaturedEntriesIn3x5Order() {
         val entries = MajorBrandCatalog.featuredEntries
-        assertEquals(15, entries.size)
+        assertEquals(18, entries.size)
         assertEquals(
             listOf(
                 "android", "google_tv", "fire_tv",
                 "roku", "samsung", "tcl",
                 "haier", "lg", "sony",
                 "sharp", "panasonic", "philips",
-                "vizio", "toshiba", "acer"
+                "vizio", "toshiba", "acer",
+                "xiaomi", "casper", "hisense"
             ),
             entries.map { it.id }
         )
+
+        val miTv = DiscoveredWifiTv(
+            usn = "mdns:mitv",
+            host = "192.168.1.85",
+            port = 6466,
+            friendlyName = "Xiaomi Mi TV P1 55",
+            manufacturer = "Xiaomi",
+            modelName = "MiTV-MOSS0",
+            protocol = WifiTvProtocol.ANDROID_TV_REMOTE,
+            locationUrl = null
+        )
+        assertEquals("xiaomi", MajorBrandCatalog.resolvePrimaryIrBrandId(miTv))
+        assertTrue("xiaomi" in MajorBrandCatalog.matchHubIds(miTv))
     }
 
     @Test

@@ -20,6 +20,8 @@ enum class IrProtocolType(val displayName: String) {
     JVC("JVC (38 kHz)"),
     SHARP("Sharp (38 kHz)"),
     RCA("RCA (56 kHz)"),
+    RCA_38("TCL / Thomson RCA-38 (38 kHz)"),
+    XIAOMI("Xiaomi 20-bit (38 kHz)"),
     PRONTO_HEX("Pronto Hex"),
     RAW("Raw IR Timing")
 }
@@ -33,6 +35,7 @@ enum class WifiTvProtocol(val displayName: String, val defaultPort: Int) {
     PANASONIC_VIERA("Panasonic Viera (NRC SOAP)", 55000),
     PHILIPS_JOINTSPACE("Philips JointSpace (HTTP JSON)", 1925),
     VIZIO_SMARTCAST("Vizio SmartCast (HTTPS)", 7345),
+    XIAOMI_MITV_HTTP("Xiaomi Mi TV / PatchWall (HTTP)", 6095),
     FIRE_TV_ADB("Amazon Fire TV (ADB LAN)", 5555),
     DLNA_UPNP("DLNA / UPnP (RenderingControl)", 49152)
 }

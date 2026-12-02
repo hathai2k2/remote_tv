@@ -212,4 +212,56 @@ class IrEncodersTest {
             ) is com.study.zazatvremote.domain.model.TransportResult.Success
         )
     }
+
+    @Test
+    fun xiaomi20BitAndTclRca38_encodeExact4AryNibbleXorAnd38kHzDualFrameRca() {
+        // Xiaomi Mi TV Power: dev=0x3C (00_11_11_00), cmd=0xCC (11_00_11_00), nibbleXor = 3^C^C^C = 0xF (11_11)
+        val xmPower = com.study.zazatvremote.core.ir.protocol.XiaomiEncoder.encode(address = 0x3C, command = 0xCC)
+        assertEquals(37900, xmPower.frequencyHz)
+        // 3 frames * (2 header + 20 dibit pulses + 2 stop/gap) = 72 pulses
+        assertEquals(72, xmPower.patternMicros.size)
+        assertEquals(1000, xmPower.patternMicros[0])
+        assertEquals(580, xmPower.patternMicros[1])
+        // First dibit of 0x3C is 00 -> 580us space at idx 3; second dibit is 11 -> 1430us space at idx 5; last checksum dibit (0xF -> 11) -> 1430us space at idx 21
+        assertEquals(580, xmPower.patternMicros[3])
+        assertEquals(1430, xmPower.patternMicros[5])
+        assertEquals(1430, xmPower.patternMicros[21])
+
+        // Xiaomi Vol+: dev=0x86, cmd=0x0E -> nibbleXor = 8^6^0^E = 0x0 -> last two dibits are 00, 00 (580us at idx 19 and 21)
+        val xmVolUp = com.study.zazatvremote.core.ir.protocol.XiaomiEncoder.encode(address = 0x86, command = 0x0E)
+        assertEquals(580, xmVolUp.patternMicros[19])
+        assertEquals(580, xmVolUp.patternMicros[21])
+
+        // TCL RCA-38: 38kHz carrier + 2 repeated frames (104 pulses)
+        val tclRca38 = RcaEncoder.encode(address = 0x0F, command = 0x2A, carrierHz = 38000, repeatFrames = 2)
+        assertEquals(38000, tclRca38.frequencyHz)
+        assertEquals(104, tclRca38.patternMicros.size)
+        assertEquals(4000, tclRca38.patternMicros[0])
+        assertEquals(4000, tclRca38.patternMicros[52])
+
+        // Dispatch both via IrTvTransport
+        val capturedFreqs = mutableListOf<Int>()
+        val fakeTx = IrHardwareTransmitter(object : ConsumerIrGateway {
+            override val hasIrEmitter: Boolean = true
+            override fun getCarrierRanges(): List<IntRange> = listOf(30000..60000)
+            override fun transmit(carrierFrequency: Int, pattern: IntArray) {
+                capturedFreqs.add(carrierFrequency)
+            }
+        })
+        val dummy = com.study.zazatvremote.domain.model.SavedTvRemote(
+            id = "xm_tcl", name = "TV", brand = "TCL", mode = com.study.zazatvremote.domain.model.RemoteMode.IR
+        )
+        val transport = IrTvTransport(dummy, fakeTx)
+        assertTrue(
+            transport.transmitSpec(
+                com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.XIAOMI, address = 0x3C, command = 0xCC)
+            ) is com.study.zazatvremote.domain.model.TransportResult.Success
+        )
+        assertTrue(
+            transport.transmitSpec(
+                com.study.zazatvremote.domain.model.IrKeySpec(com.study.zazatvremote.domain.model.IrProtocolType.RCA_38, address = 0x0F, command = 0x2A)
+            ) is com.study.zazatvremote.domain.model.TransportResult.Success
+        )
+        assertEquals(listOf(37900, 38000), capturedFreqs)
+    }
 }

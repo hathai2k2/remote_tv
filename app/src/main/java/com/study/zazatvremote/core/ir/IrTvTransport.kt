@@ -11,6 +11,7 @@ import com.study.zazatvremote.core.ir.protocol.RcaEncoder
 import com.study.zazatvremote.core.ir.protocol.Samsung32Encoder
 import com.study.zazatvremote.core.ir.protocol.SharpEncoder
 import com.study.zazatvremote.core.ir.protocol.SonySircEncoder
+import com.study.zazatvremote.core.ir.protocol.XiaomiEncoder
 import com.study.zazatvremote.domain.model.IrKeySpec
 import com.study.zazatvremote.domain.model.IrProtocolType
 import com.study.zazatvremote.domain.model.SavedTvRemote
@@ -87,6 +88,12 @@ class IrTvTransport(
             )
             IrProtocolType.RCA -> Result.success(
                 RcaEncoder.encode(spec.address, spec.command)
+            )
+            IrProtocolType.RCA_38 -> Result.success(
+                RcaEncoder.encode(spec.address, spec.command, carrierHz = 38000, repeatFrames = 2)
+            )
+            IrProtocolType.XIAOMI -> Result.success(
+                XiaomiEncoder.encode(spec.address, spec.command)
             )
             IrProtocolType.PRONTO_HEX -> ProntoHexDecoder.decode(spec.prontoHex.orEmpty())
             IrProtocolType.RAW -> RawSignalBuilder.build(spec.effectiveFrequencyHz, spec.rawPattern)

@@ -71,7 +71,7 @@
         android:layout_width="match_parent"
         android:layout_height="54dp"
         android:layout_marginTop="14dp"
-        android:text="Kết nối TV &amp; 15 Hãng lớn (Quét gần + Check IR)"
+        android:text="Kết nối TV &amp; 18 Hãng lớn (Quét gần + Check IR)"
         android:textAllCaps="false"
         app:cornerRadius="12dp"
         app:icon="@drawable/ic_wifi" />

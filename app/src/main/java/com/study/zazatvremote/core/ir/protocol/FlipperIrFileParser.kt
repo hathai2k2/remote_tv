@@ -222,6 +222,7 @@ object FlipperIrFileParser {
             .trim('_')
         if (s.startsWith("key_")) s = s.removePrefix("key_")
         if (s.endsWith("_r")) s = s.removeSuffix("_r")
+        if (s.endsWith("_tcl")) s = s.removeSuffix("_tcl")
         return s
     }
 
@@ -244,19 +245,19 @@ object FlipperIrFileParser {
             "9", "digit_9", "num_9", "nine" -> TvKey.NUM_9
             "power", "pwr", "power_toggle", "standby", "on_off", "power_on_off", "tv_power", "power2", "standby_on" -> TvKey.POWER
             "mute", "muting", "volume_mute", "volume_mute_toggle", "vol_mute", "audio_mute" -> TvKey.MUTE
-            "vol+", "vol_up", "volume_up", "volume+", "vol_plus", "volumeup", "volup" -> TvKey.VOL_UP
-            "vol-", "vol_dn", "vol_down", "volume_down", "volume-", "vol_minus", "volumedown", "voldown" -> TvKey.VOL_DOWN
+            "vol+", "vol_up", "volume_up", "volume+", "vol_plus", "volumeup", "volup", "vol_more", "vma" -> TvKey.VOL_UP
+            "vol-", "vol_dn", "vol_down", "volume_down", "volume-", "vol_minus", "volumedown", "voldown", "vol_less", "vme" -> TvKey.VOL_DOWN
             "ch+", "ch_up", "ch_next", "channel_up", "channel+", "prog+", "prog_up", "p+", "chup", "chan_up", "channelup" -> TvKey.CH_UP
             "ch-", "ch_dn", "ch_down", "ch_prev", "channel_down", "channel-", "prog-", "prog_down", "p-", "chdown", "chan_down", "channeldown" -> TvKey.CH_DOWN
             "source", "input", "tv_av", "av", "input_select", "tv_video", "video", "ext", "hdmi", "aux", "av_tv" -> TvKey.SOURCE
-            "up", "cursor_up", "dpad_up", "nav_up", "dir_up", "arrow_up" -> TvKey.DPAD_UP
+            "up", "cursor_up", "dpad_up", "nav_up", "dir_up", "arrow_up", "high" -> TvKey.DPAD_UP
             "down", "dn", "cursor_down", "dpad_down", "nav_down", "dir_down", "arrow_down" -> TvKey.DPAD_DOWN
             "left", "cursor_left", "dpad_left", "nav_left", "dir_left", "arrow_left" -> TvKey.DPAD_LEFT
             "right", "cursor_right", "dpad_right", "nav_right", "dir_right", "arrow_right" -> TvKey.DPAD_RIGHT
             "ok", "enter", "select", "cursor_enter", "dpad_center", "confirm", "center" -> TvKey.DPAD_CENTER
             "back", "return", "prev_ch", "channel_previous", "last", "recall", "prev" -> TvKey.BACK
-            "home", "smart", "smart_hub", "hub", "portal", "internet", "apps" -> TvKey.HOME
-            "menu", "setup", "settings", "main_menu", "system_menu", "options", "tools" -> TvKey.MENU
+            "home", "smart", "smart_hub", "hub", "portal", "internet", "apps", "homee", "mi" -> TvKey.HOME
+            "menu", "setup", "settings", "main_menu", "system_menu", "options", "tools", "more", "hamberg" -> TvKey.MENU
             "exit", "cancel", "clear", "quit", "end" -> TvKey.EXIT
             else -> null
         }

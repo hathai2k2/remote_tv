@@ -262,4 +262,30 @@ class SmartMatchSessionTest {
             )
         }
     }
+
+    @Test
+    fun tclAndXiaomiDeepExpansion_containsNativeXiaomi20BitTclRca38AndOver30TclOver12XiaomiSets() {
+        val repo = createAssetRepo()
+        val tcl = repo.getBrandById("tcl")!!
+        val xiaomi = repo.getBrandById("xiaomi")!!
+
+        assertTrue("Expected TCL >= 30 codeSets, got ${tcl.codeSets.size}", tcl.codeSets.size >= 30)
+        assertTrue("Expected Xiaomi >= 12 codeSets, got ${xiaomi.codeSets.size}", xiaomi.codeSets.size >= 12)
+
+        // TCL must include both 38kHz RCA_38 (modern Google/Android TV RC802V/RC902V) and 56kHz RCA + NEC/NEC_EXT/SAMSUNG32
+        val tclProtos = tcl.codeSets.map { it.protocol }.toSet()
+        assertTrue(IrProtocolType.RCA_38 in tclProtos)
+        assertTrue(IrProtocolType.RCA in tclProtos)
+        assertTrue(IrProtocolType.NEC in tclProtos)
+        assertTrue(IrProtocolType.NEC_EXT in tclProtos)
+        assertTrue(IrProtocolType.SAMSUNG32 in tclProtos)
+
+        // Xiaomi must include native 26-key XIAOMI 20-bit protocol + NEC/NEC_EXT/NECX/RCA_38
+        val xmNative26 = xiaomi.codeSets.firstOrNull { it.protocol == IrProtocolType.XIAOMI && it.keys.size == 26 }
+        assertNotNull("Expected full 26-key native XIAOMI 20-bit codeSet", xmNative26)
+        assertEquals(0x3C, xmNative26!!.keys[TvKey.POWER]?.address)
+        assertEquals(0xCC, xmNative26.keys[TvKey.POWER]?.command)
+        assertEquals(0x86, xmNative26.keys[TvKey.VOL_UP]?.address)
+        assertEquals(0x0E, xmNative26.keys[TvKey.VOL_UP]?.command)
+    }
 }

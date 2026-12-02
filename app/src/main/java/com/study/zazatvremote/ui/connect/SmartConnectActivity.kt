@@ -201,6 +201,12 @@ class SmartConnectActivity : AppCompatActivity() {
         dialogBinding.spinnerManualProtocol.setSelection(defaultIdx)
         dialogBinding.etManualName.setText("TV ${entry.displayName}")
         dialogBinding.etManualPort.setText(entry.defaultWifiProtocol.defaultPort.toString())
+        dialogBinding.spinnerManualProtocol.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                dialogBinding.etManualPort.setText(protocols[position].defaultPort.toString())
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+        }
 
         val dialog = AlertDialog.Builder(this)
             .setTitle("Nhập IP Wi-Fi • ${entry.displayName}")
